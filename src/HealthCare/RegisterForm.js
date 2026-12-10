@@ -3,11 +3,13 @@ import { useState } from "react";
 import { showError, showSuccess } from '../Toastify';
 import AddInputValues from "./AddInputValues";
 import { useNavigate } from 'react-router-dom';
+import { registerPatient } from "../api";
 
 export default function RegisterForm() {
-  const [Name, setName] = useState('')
-  const [Email, setEmail] = useState('')
-  const [Password, setPassword] = useState('')
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const navigate = useNavigate();
   const onNameChange = (event) => {
@@ -30,45 +32,56 @@ export default function RegisterForm() {
     return /\S+@\S+\.\S+/.test(email);
   }
 
-  // Password: min 6 chars, must contain letters & numbers
+  // Password: at least 8 characters, including letters and numbers.
   const validatePassword = (password) =>
-    password.length >= 6 && /[A-Za-z]/.test(password) && /\d/.test(password);
+    password.length >= 8 && /[A-Za-z]/.test(password) && /\d/.test(password);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!Email) {
+    if (!email) {
       showError("Email is required ❌");
       return; // stop the function here
     }
-    if (!validateEmail(Email)) {
+    if (!validateEmail(email)) {
       showError("Invalid email format ❌");
       return;
     }
-    if (!Password) {
+    if (!password) {
       showError("Password is required ❌");
       return;
     }
-    if (!validatePassword(Password)) {
-      showError("Password must be at least 6 characters and contain letters & numbers ❌");
+    if (!validatePassword(password)) {
+      showError("Password must be at least 8 characters and contain letters & numbers ❌");
       return;
     }
 
-    // If valid
-    showSuccess("✅ Login successful!");
-    let user = localStorage.setItem('user', JSON.stringify({ Name, Password, Email }));
-    console.log(user) //it shows undefined bcz  localStorage.setItem does not return anything.
-    navigate('/SuccessMessage')
+    setIsSubmitting(true);
+    try {
+      await registerPatient({
+        username: name.trim(),
+        useremail: email.trim().toLowerCase(),
+        userpassword: password,
+      });
+      showSuccess("Registration successful. Please log in.");
+      navigate('/Login');
+    } catch (error) {
+      showError(error.message || "Registration failed.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
   return (
-    <div className="form" onSubmit={handleSubmit}>
+    <div className="form">
       <h1 className="text-2x1 md:text-4xl font-bold text-sky-800 mb-4 text-center p-2">User Registration</h1>
-      <form>
-        <AddInputValues textLabel="Enter Name" inputType="text" inputId="name" inputValue={Name} onInputChange={onNameChange} />
-        <AddInputValues textLabel="Enter Email" inputType="email" inputId="email" inputValue={Email} onInputChange={onEmailChange} />
-        <AddInputValues textLabel="Enter Password" inputType="password" inputId="password" inputValue={Password} onInputChange={onPasswordChange} />
+      <form onSubmit={handleSubmit}>
+        <AddInputValues textLabel="Enter Name" inputType="text" inputId="name" inputValue={name} onInputChange={onNameChange} />
+        <AddInputValues textLabel="Enter Email" inputType="email" inputId="email" inputValue={email} onInputChange={onEmailChange} />
+        <AddInputValues textLabel="Enter Password" inputType="password" inputId="password" inputValue={password} onInputChange={onPasswordChange} />
 
-        <button type="submit" className="text-xl md:text-2xl text-white rounded bg-sky-700 p-2 w-[150px] h-auto opacity-70">Register</button>
+        <button type="submit" disabled={isSubmitting} className="text-xl md:text-2xl text-white rounded bg-sky-700 p-2 w-[150px] h-auto opacity-70">
+          {isSubmitting ? "Registering..." : "Register"}
+        </button>
       </form>
     </div>
   )

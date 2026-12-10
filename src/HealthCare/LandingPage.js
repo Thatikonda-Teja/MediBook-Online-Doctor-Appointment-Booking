@@ -7,13 +7,16 @@ export default function LandingPage() {
   function navigateToRegistration() {
     navigate("./registerform")
   }
+  function navigateToLogin() {
+    navigate("/Login")
+  }
   console.log("Routes are working, current path:", window.location.pathname);
   return (
     <div
       className="min-h-screen bg-cover bg-center relative"
       style={{
         backgroundImage: `url(${landingImg})`,  
-        backgroundSize: "cover",
+        backgroundSize: "120% 120%",
         backgroundPosition: "center",
         backgroundAttachment: "fixed",
         backgroundRepeat: "no-repeat",
@@ -24,6 +27,13 @@ export default function LandingPage() {
     >
       {/* Semi-transparent overlay */}
       <div className="absolute inset-0 bg-blue-600 bg-opacity-40"></div>
+      <button
+        type="button"
+        onClick={navigateToLogin}
+        className="absolute right-6 top-6 z-10 rounded-lg bg-white px-6 py-3 font-semibold text-sky-700 shadow hover:bg-gray-100"
+      >
+        Login
+      </button>
       <div className="relative flex flex-col items-center justify-center text-center text-white p-8 ">
 
         <h1 className="text-4xl md:text-6xl font-bold mb-10 mt-10 text-white shadow-sm">

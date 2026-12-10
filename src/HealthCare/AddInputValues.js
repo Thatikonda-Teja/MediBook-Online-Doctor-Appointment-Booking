@@ -1,34 +1,26 @@
 
 import React from "react"
-export default function AddInputValues({ textLabel, inputType, inputId, inputValue, onInputChange }) {
+export default function AddInputValues({ textLabel, inputType, inputId, inputValue, onInputChange, min }) {
   return (
     <div>
       <label >{textLabel}:<br></br>
-        <input type={inputType} id={inputId} value={inputValue} onChange={onInputChange} /><br></br><br></br>
+        <input type={inputType} id={inputId} value={inputValue} min={min} onChange={onInputChange} /><br></br><br></br>
       </label>
     </div>
   )
 }
 
-export function AddSelect({ inputId, inputValue, onInputChange, textLabel }) {
+export function AddSelect({ inputId, inputValue, onInputChange, textLabel, options = [] }) {
   return (
     <div>
       <label style={{ textAlign: "right" }}>{textLabel}:<br></br>
-
         <select id={inputId} value={inputValue} onChange={onInputChange}>
-          <option value="Specialists"> Specialists</option>
-          <option value="Dr.Krishnaveni-Gynacologist">Dr.Krishnaveni-Gynacologist</option>
-          <option value="Dr.John- Dermatologist"> Dr.John- Dermatologist</option>
-          <option value="Dr.Robert-Pediatrician">Dr.Robert-Pediatrician</option>
-          <option value="Dr.Travis- Surgeon">Dr.Travis- Surgeon</option>
-          <option value="Dr.Smith-Cardialogist">Dr.Smith-Cardialogist</option>
-
-
+          <option value="">Select an option</option>
+          {options.map((option) => (
+            <option key={option.value} value={option.value}>{option.label}</option>
+          ))}
         </select>
-
       </label>
-
     </div>
   )
-
 }

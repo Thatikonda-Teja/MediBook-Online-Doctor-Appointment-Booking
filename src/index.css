@@ -17,4 +17,11 @@ html, body, #root {
   height:100vh  
 }
 
+.appointment {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 100vh;
+  background-size: cover;
+  background-position: center;
+}
 
