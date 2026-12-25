@@ -75,6 +75,27 @@ export function getMyAppointments() {
   return apiRequest("/appointments/my");
 }
 
+debugger ; export async function uploadAppointmentDocument(appointmentId, file , fileType) {
+  const formData = new FormData();
+  formData.append("file", file);
+  formData.append("fileType",fileType)
+  const response = await apiClient.post(
+    `/appointments/${appointmentId}/documents`,
+    formData,
+  );
+  console.log("form datea:", formData);
+  console.log("uploadAppointmentDocument response:", response.data);
+  return response.data;
+}
+
+export async function downloadAppointmentDocument(appointmentId, documentId) {
+  const response = await apiClient.get(
+    `/appointments/${appointmentId}/documents/${documentId}/download`,
+    { responseType: "blob" },
+  );
+  return response.data;
+}
+
 export function getDashboardStats() {
   return apiRequest("/admin/dashboard/stats");
 }

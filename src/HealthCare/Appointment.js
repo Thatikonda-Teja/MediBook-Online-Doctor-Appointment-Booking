@@ -1,8 +1,15 @@
 import { useEffect, useState } from "react";
 import AddInputValues from "./AddInputValues";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { showError, showSuccess } from "../Toastify";
-import { createAppointment, getDepartments, getDoctors } from "../api";
+import {
+  createAppointment,
+  getDepartments,
+  getDoctors,
+  uploadAppointmentDocument,
+} from "../api";
+
+const MAX_REPORT_SIZE = 10 * 1024 * 1024;
 
 function toLocalDateTimeValue(date) {
   const localDate = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
@@ -14,6 +21,8 @@ export default function Appointment() {
   const [appointmentDate, setAppointmentDate] = useState("");
   const [appointmentTime, setAppointmentTime] = useState("");
   const [reason, setReason] = useState("");
+  const [reportFile, setReportFile] = useState(null);
+  const [reportFileType, setReportFileType] = useState("");
   const [departments, setDepartments] = useState([]);
   const [doctors, setDoctors] = useState([]);
   const [departmentId, setDepartmentId] = useState("");
@@ -94,19 +103,68 @@ export default function Appointment() {
         doctorId: Number(doctorId),
         appointmentDate,
         appointmentTime,
+      
         reason,
       });
-      showSuccess(`Appointment booked with ${appointment.doctor.name}`);
-      navigate("/ConfirmationMessage", { state: appointment });
+
+      let reportUploadError = "";
+      if (reportFile) {
+        try {
+          await uploadAppointmentDocument(appointment.id, reportFile);
+        } catch (error) {
+          reportUploadError =
+            error.message || "The report could not be uploaded.";
+        }
+      }
+
+       if(reportFileType) {
+        try {
+          await uploadAppointmentDocument(appointment.id, reportFile, reportFileType);
+        } catch (error) {
+          reportUploadError =
+            error.message || "The report could not be uploaded.";
+        }
+      } 
+
+
+      if (reportUploadError) {
+        showError(
+          `Appointment #${appointment.id} was booked, but the report upload failed. You can upload it from My appointments.`,
+        );
+      } else {
+        showSuccess(`Appointment #${appointment.id} booked with ${appointment.doctor.name}`);
+      }
+      navigate("/ConfirmationMessage", {
+        state: {
+          ...appointment,
+          reportUploaded: Boolean(reportFile) && !reportUploadError,
+          reportUploadError,
+        },
+      });
     } catch (error) {
       showError(error.message || "Unable to book the appointment.");
     } finally {
       setIsSubmitting(false);
     }
   }
+
+  function handleReportChange(event) {
+    const file = event.target.files?.[0] || null;
+    if (file && file.size > MAX_REPORT_SIZE) {
+      showError("Reports must be 10 MB or smaller.");
+      event.target.value = "";
+      setReportFile(null);
+      return;
+    }
+    setReportFile(file);
+  }
+
   const user = JSON.parse(localStorage.getItem("authUser") || "null");
   return (
     <div className="appointment">
+      <nav aria-label="Patient navigation">
+        <Link to="/dashboard/patient">My appointments and history</Link>
+      </nav>
       <h1 className="text-2x1 md:text-4xl font-bold text-sky-800 mb-5 text-center p-4">Booking An Appointment</h1>
       <p>Booking for: {user?.username}</p>
       <form onSubmit={handleAppointmentDetails}>
@@ -136,8 +194,27 @@ export default function Appointment() {
           <textarea id="reason" value={reason} maxLength={1000} onChange={(event) => setReason(event.target.value)} />
         </label>
         <br />
+        <select id="fileType" value={reportFileType} onChange={(event) => setReportFileType(event.target.value)} disabled={isSubmitting}>
+          <option value="">Select a report to upload</option>
+
+          <option value="medical-report">Medical Report</option>
+          <option value="id-proof">ID proof</option>
+        </select>
+        <br />
+        <input
+          id="reportFile"
+          type="file"
+          accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+          onChange={handleReportChange}
+          disabled={isSubmitting}
+        />
+        {reportFile && <p>Selected report: {reportFile.name}</p>}
         <button disabled={isSubmitting || isLoading || Boolean(loadError)} type="submit" className="text-xl md:text-2xl text-white rounded bg-sky-700 p-2 w-[300px] h-auto opacity-70">
-          {isSubmitting ? "Booking..." : "Book Appointment"}
+          {isSubmitting
+            ? reportFile
+              ? "Booking and uploading..."
+              : "Booking..."
+            : "Book Appointment"}
         </button>
       </form>
     </div>

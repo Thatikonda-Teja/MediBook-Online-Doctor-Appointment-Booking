@@ -28,6 +28,9 @@ export default function ConfirmationMessage() {
           </p>
           <div className="w-full max-w-[500px] mx-auto text-left px-4">
             <p className="text-2xl md:text-3xl text-white mb-2 opacity-70">
+              Appointment ID: #{appointmentData.id}
+            </p>
+            <p className="text-2xl md:text-3xl text-white mb-2 opacity-70">
               Patient: {appointmentData.patient.username}
             </p>
             <p className="text-2xl md:text-3xl text-white mb-2 opacity-70">
@@ -45,6 +48,23 @@ export default function ConfirmationMessage() {
             <p className="text-2xl md:text-3xl text-white mb-2 opacity-70">
               Status: {appointmentData.status}
             </p>
+            {appointmentData.reportUploaded && (
+              <p role="status">Report uploaded successfully.</p>
+            )}
+            {appointmentData.reportUploadError && (
+              <p role="alert">
+                Report upload failed: {appointmentData.reportUploadError} You
+                can retry from My appointments.
+              </p>
+            )}
+          </div>
+          <div className="flex items-center justify-center">
+            <Link
+              to="/dashboard/patient"
+              className="text-xl md:text-2xl text-white rounded bg-sky-700 p-4 w-[400px] h-auto mt-7 text-center opacity-70"
+            >
+              View My Appointments
+            </Link>
           </div>
           <div className="flex items-center justify-center">
             <Link

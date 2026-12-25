@@ -51,7 +51,7 @@ function App() {
             <ProtectedRoute requiredRole={["ADMIN", "DOCTOR"]}><DoctorDashboard /></ProtectedRoute>
           } />
           <Route path="/dashboard/patient" element={
-            <ProtectedRoute requiredRole="ADMIN"><PatientDashboard /></ProtectedRoute>
+            <ProtectedRoute requiredRole={["ADMIN", "PATIENT"]}><PatientDashboard /></ProtectedRoute>
           } />
           <Route path="/unauthorized" element={<Unauthorized />} />
         </Routes>

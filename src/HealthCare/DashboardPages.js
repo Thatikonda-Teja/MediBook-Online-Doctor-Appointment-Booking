@@ -4,8 +4,11 @@ import {
   getAdminAppointments,
   getDashboardStats,
   getDoctors,
+  getMyAppointments,
   getMyDoctorAppointments,
   getPatients,
+  uploadAppointmentDocument,
+  downloadAppointmentDocument,
 } from "../api";
 import useLogout from "./useLogout";
 import "./DashboardPages.css";
@@ -35,7 +38,14 @@ function DashboardShell({ title, children }) {
             <Link to="/dashboard/doctor">Doctor view</Link>
             <Link to="/dashboard/patient">Patient view</Link>
           </>
-        ) : isDoctor ? <Link to="/dashboard/doctor">Doctor dashboard</Link> : null}
+        ) : isDoctor ? (
+          <Link to="/dashboard/doctor">Doctor dashboard</Link>
+        ) : (
+          <>
+            <Link to="/dashboard/patient">My appointments</Link>
+            <Link to="/Appointment">Book appointment</Link>
+          </>
+        )}
       </nav>
       {children}
     </main>
@@ -169,17 +179,26 @@ export function PatientDashboard() {
   const [patientId, setPatientId] = useState("");
   const [appointments, setAppointments] = useState([]);
   const [error, setError] = useState("");
+  const [uploadingAppointmentId, setUploadingAppointmentId] = useState(null);
+  const [downloadingDocumentId, setDownloadingDocumentId] = useState(null);
   const user = JSON.parse(localStorage.getItem("authUser") || "null");
   const isAdmin = user?.roles?.includes("ADMIN");
 
   useEffect(() => {
+    if (!isAdmin) {
+      getMyAppointments()
+        .then(setAppointments)
+        .catch((requestError) => setError(requestError.message));
+      return;
+    }
+
     getPatients()
       .then((rows) => {
         setPatients(rows);
         if (rows.length) setPatientId(String(rows[0].id));
       })
       .catch((requestError) => setError(requestError.message));
-  }, []);
+  }, [isAdmin]);
 
   useEffect(() => {
     if (!isAdmin || !patientId) return;
@@ -188,47 +207,164 @@ export function PatientDashboard() {
       .catch((requestError) => setError(requestError.message));
   }, [isAdmin, patientId]);
 
-  return (
-    <DashboardShell title={isAdmin ? "Patient dashboard" : "Patient list"}>
-      {isAdmin ? (
-        <>
-          <label htmlFor="patient-filter">Patient</label>
-          <select id="patient-filter" value={patientId} onChange={(event) => setPatientId(event.target.value)}>
-            {patients.map((patient) => (
-              <option key={patient.id} value={patient.id}>
-                {patient.username} ({patient.useremail})
-              </option>
-            ))}
-          </select>
-        </>
-      ) : (
-        <div className="dashboard-table-wrap">
-          <table className="dashboard-table">
-            <thead>
-              <tr>
-                <th>Patient</th>
-                <th>Email</th>
-              </tr>
-            </thead>
-            <tbody>
-              {patients.map((patient) => (
-                <tr key={patient.id}>
-                  <td>{patient.username}</td>
-                  <td>{patient.useremail}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {!patients.length && <p>No patients found.</p>}
+  async function handleUpload(event, appointmentId) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setError("");
+      setUploadingAppointmentId(appointmentId);
+      const uploadedDocument = await uploadAppointmentDocument(
+        appointmentId,
+        file,
+      );
+      setAppointments((currentAppointments) =>
+        currentAppointments.map((appointment) =>
+          appointment.id === appointmentId
+            ? {
+                ...appointment,
+                documents: [...(appointment.documents || []), uploadedDocument],
+              }
+            : appointment,
+        ),
+      );
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setUploadingAppointmentId(null);
+      event.target.value = "";
+    }
+  }
+
+  async function handleDownload(appointmentId, file) {
+    try {
+      setError("");
+      setDownloadingDocumentId(file.id);
+      const blob = await downloadAppointmentDocument(appointmentId, file.id);
+      const objectUrl = URL.createObjectURL(blob);
+      const link = window.document.createElement("a");
+      link.href = objectUrl;
+      link.download = file.originalName;
+      window.document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setDownloadingDocumentId(null);
+    }
+  }
+
+  if (!isAdmin) {
+    const today = new Date();
+    const todayKey = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0"),
+    ].join("-");
+    const historyStatuses = new Set(["COMPLETED", "CANCELLED", "EXPIRED"]);
+    const upcomingAppointments = appointments.filter(
+      (appointment) =>
+        appointment.appointmentDate >= todayKey &&
+        !historyStatuses.has(appointment.status),
+    );
+    const pastAppointments = appointments.filter(
+      (appointment) =>
+        appointment.appointmentDate < todayKey ||
+        historyStatuses.has(appointment.status),
+    );
+
+    function renderAppointmentList(rows) {
+      if (!rows.length) return <p>No appointments in this section.</p>;
+      return (
+        <div className="patient-appointment-list">
+          {rows.map((appointment) => (
+            <article className="patient-appointment-card" key={appointment.id}>
+              <div className="patient-appointment-details">
+                <h3>{appointment.doctor.name}</h3>
+                <p>
+                  {appointment.doctor.department.departmentName} ·{" "}
+                  {appointment.appointmentDate} at{" "}
+                  {appointment.appointmentTime.slice(0, 5)}
+                </p>
+                <p>Status: {appointment.status}</p>
+                <p>Reason: {appointment.reason || "-"}</p>
+              </div>
+              <div className="patient-appointment-documents">
+                <h4>Reports and documents</h4>
+                {appointment.documents?.length ? (
+                  <ul>
+                    {appointment.documents.map((file) => (
+                      <li key={file.id}>
+                        <button
+                          type="button"
+                          onClick={() => handleDownload(appointment.id, file)}
+                          disabled={downloadingDocumentId === file.id}
+                        >
+                          {downloadingDocumentId === file.id
+                            ? "Downloading..."
+                            : `Download ${file.originalName}`}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>No reports uploaded yet.</p>
+                )}
+                 {uploadingAppointmentId === appointment.id && (
+                  <p>Uploading report...</p>
+                )}
+                <label className="patient-report-upload">
+                  <select>
+                    <option value="">Select a report to upload</option>
+                    <option value="medical-report">Medical Report</option>
+                    <option value="id-proof">ID proof</option>
+                  </select>
+                  
+                  <input
+                    type="file"
+                    accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+                    onChange={(event) => handleUpload(event, appointment.id)}
+                    disabled={uploadingAppointmentId === appointment.id}
+                  />
+                </label>
+                
+              </div>
+            </article>
+          ))}
         </div>
-      )}
+      );
+    }
+
+    return (
+      <DashboardShell title="My appointments">
+        {error && <p role="alert">{error}</p>}
+        <section>
+          <h2>Upcoming appointments</h2>
+          {renderAppointmentList(upcomingAppointments)}
+        </section>
+        <section>
+          <h2>Appointment history</h2>
+          {renderAppointmentList(pastAppointments)}
+        </section>
+      </DashboardShell>
+    );
+  }
+
+  return (
+    <DashboardShell title="Patient dashboard">
+      <label htmlFor="patient-filter">Patient</label>
+      <select id="patient-filter" value={patientId} onChange={(event) => setPatientId(event.target.value)}>
+        {patients.map((patient) => (
+          <option key={patient.id} value={patient.id}>
+            {patient.username} ({patient.useremail})
+          </option>
+        ))}
+      </select>
       {error && <p role="alert">{error}</p>}
-      {isAdmin && (
-        <>
-          <h2>Patient appointments</h2>
-          <AppointmentTable appointments={appointments} />
-        </>
-      )}
+      <h2>Patient appointments</h2>
+      <AppointmentTable appointments={appointments} />
     </DashboardShell>
   );
 }

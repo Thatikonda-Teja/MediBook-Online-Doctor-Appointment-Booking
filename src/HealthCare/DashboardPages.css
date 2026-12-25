@@ -62,3 +62,56 @@
 .dashboard-table th {
   background: #f1f5f9;
 }
+
+.patient-appointment-list {
+  display: grid;
+  gap: 1rem;
+  margin: 1rem 0 2rem;
+}
+
+.patient-appointment-card {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.5rem;
+  background: #fff;
+}
+
+.patient-appointment-card h3,
+.patient-appointment-card h4 {
+  margin: 0 0 0.5rem;
+}
+
+.patient-appointment-documents ul {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+}
+
+.patient-appointment-documents button,
+.patient-report-upload {
+  color: #075985;
+  font-weight: 600;
+}
+
+.patient-appointment-documents button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.patient-report-upload {
+  display: inline-grid;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  cursor: pointer;
+}
+
+.patient-report-upload input {
+  max-width: 100%;
+  color: #334155;
+  font-weight: 400;
+}
