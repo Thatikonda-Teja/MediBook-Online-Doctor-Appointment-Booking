@@ -1,87 +1,42 @@
-🏥 MediBook - Doctor Appointment Booking
+# MediBook — Doctor Appointment Booking
 
-MediBook is a doctor appointment booking system built with React, TailwindCSS, and React Router.
-It allows patients to register, login, book appointments with doctors, and view confirmations — all in a simple, responsive UI.
+MediBook is a responsive doctor appointment and hospital management frontend. Patients can register, sign in, browse departments and doctors, book appointments, and manage appointment documents. Role-based dashboards provide patient, doctor, and admin views.
 
-✨ Features
+## Frontend stack
 
-🔐 User Authentication – Register & Login system
+- React 19 and TypeScript
+- Vite 8
+- Tailwind CSS 4
+- React Router 8
+- Vitest, jsdom, and React Testing Library
 
-📅 Book Appointments – Choose doctor, patient name, and appointment date
+## Requirements
 
-✅ Confirmation Page – Displays appointment details after booking
+- Node.js 22.22.0 or newer
+- npm
+- The NestJS API, normally available at `http://localhost:3003`
 
-📲 Responsive UI – Works on desktop and mobile (TailwindCSS)
+## Local development
 
-🔔 Toast Notifications – Using react-toastify for better UX
+```powershell
+npm ci
+Copy-Item .env.example .env
+npm run dev
+```
 
-🛠️ Tech Stack
+Vite serves the app at `http://localhost:3000` by default to match the API's local CORS origin. Set `VITE_API_URL` in `.env` when the API uses another address.
 
-Frontend: React 19, React Router v7, TailwindCSS
+## Checks and production preview
 
-UI Components: TailwindCSS utility classes
-
-Notifications: React-Toastify
-
-Build Tool: React Scripts (CRA)
-
-🚀 Installation
-
-Clone the repository:
-
-git clone https://github.com/Thatikonda-Teja/MediBook-Online-Doctor-Appointment-Booking.git
-cd medibook-doctor-appointment
-
-
-Install dependencies:
-
-npm install
-
-
-Run the project locally:
-
-npm start
-
-
-Build for production:
-
+```powershell
+npm test
+npm run type-check
 npm run build
+npm run preview
+```
 
-📸 Screenshots
-🏠 Landing Page
+`npm run build` writes the deployable static site to `dist/`. See [frontend deployment](./docs/frontend-deployment.md) for hosting and environment details.
 
-📝 Registration
+## API and authentication
 
-✅ Registration Success
-
-🔑 Login
-
-👨‍⚕️ Dashboard (After Login)
-
-📅 Book Appointment
-
-✅ Appointment Confirmation
-
-📂 Folder Structure
-medibook-doctor-appointment/
-│── public/          # Static files
-│── src/
-│   ├── components/  # Reusable components
-│   ├── pages/       # Pages (Login, Register, Booking, etc.)
-│   ├── App.js       # Main App entry
-│   ├── index.js     # React entry point
-│── package.json     # Dependencies & scripts
-│── tailwind.config.js
-│── README.md
-
-🙌 Future Improvements
-
-Add backend (Node.js/Express + MongoDB) for persistent data
-
-Email/SMS reminders for booked appointments
-
-Doctor-side dashboard for managing schedules
-
-👨‍💻 Author
-
-Developed with ❤️ by Teja Thatikonda
+The API client uses `VITE_API_URL` and defaults to `http://localhost:3003`. JWTs are attached to API requests from the existing browser session storage behavior. Backend authorization remains authoritative; frontend role checks only control navigation and presentation.

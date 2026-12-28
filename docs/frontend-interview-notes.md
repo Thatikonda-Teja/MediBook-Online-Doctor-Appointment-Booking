@@ -6,16 +6,16 @@ implemented behavior rather than planned features.
 
 ## 1. Frontend overview
 
-The frontend is a React single-page application created with Create React App.
+The frontend is a React single-page application built with Vite and TypeScript.
 React Router switches between screens without a full page reload. UI components
-call named functions in `src/api.js`; that file owns the shared Axios client,
+call named functions in `src/api.ts`; that file owns the shared Axios client,
 base API URL, JWT request header, and response error normalization.
 
 ```text
 Browser
   -> React Router route
   -> page/component and form state
-  -> named function in src/api.js
+  -> named function in src/api.ts
   -> Axios request interceptor adds JWT when present
   -> NestJS API
   -> Axios response interceptor returns data or normalized error
@@ -37,59 +37,63 @@ Browser
    button revokes the current token through the API, clears localStorage, and
    navigates to Login.
 
-## 2. Source file-by-file guide
+## 2. Current source file-by-file guide
 
 ### Application entry and routing
 
 | File | What it does |
 |---|---|
-| [`src/index.js`](../src/index.js) | Imports global CSS, creates the React root, renders `<App />` inside `React.StrictMode`, and initializes the optional Web Vitals reporter. |
-| [`src/App.js`](../src/App.js) | Creates the BrowserRouter and all application routes. It mounts the toast container and wraps patient, admin, and doctor screens in `ProtectedRoute`. |
-| [`src/HealthCare/ProtectedRoute.js`](../src/HealthCare/ProtectedRoute.js) | Checks `authToken` and parses `authUser` from localStorage. Missing login redirects to `/Login`; a missing required role redirects to `/unauthorized`. This is UI navigation control, not a replacement for API guards. |
-| [`src/HealthCare/LandingPage.js`](../src/HealthCare/LandingPage.js) | Displays the landing message and background image. The Login action is in the top-right; Book Appointment navigates to registration. |
-| [`src/HealthCare/SuccessMessage.js`](../src/HealthCare/SuccessMessage.js) | Older registration-success screen with a link to login. The current `RegisterForm` navigates directly to `/Login` after success. |
-| [`src/HealthCare/BookingAppointmentMessage.js`](../src/HealthCare/BookingAppointmentMessage.js) | Patient-only welcome screen with a link to the appointment form. The current login flow sends patients directly to `/Appointment`, so this route is available but not the normal post-login destination. |
-| [`src/HealthCare/ConfirmationMessage.js`](../src/HealthCare/ConfirmationMessage.js) | Reads appointment details from React Router location state, displays the booking response, and always offers Log out. Details may be unavailable after a refresh because navigation state is not persistent; the logout action remains available. |
-| [`src/HealthCare/useLogout.js`](../src/HealthCare/useLogout.js) | Shared logout behavior used by dashboard and confirmation pages: calls the logout API, displays success/error feedback, always clears local credentials, and navigates to `/Login`. |
+| [`src/main.tsx`](../src/main.tsx) | Vite entry point; imports global CSS and renders `<App />` inside `React.StrictMode`. |
+| [`src/App.tsx`](../src/App.tsx) | Creates the BrowserRouter and lazy-loaded application routes. It mounts the toast container and wraps patient, admin, and doctor screens in `ProtectedRoute`. |
+| [`src/HealthCare/ProtectedRoute.tsx`](../src/HealthCare/ProtectedRoute.tsx) | Checks `authToken` and parses `authUser` from localStorage. Missing login redirects to `/Login`; a missing required role redirects to `/unauthorized`. This is UI navigation control, not a replacement for API guards. |
+| [`src/HealthCare/LandingPage.tsx`](../src/HealthCare/LandingPage.tsx) | Displays the landing message and background image. The Login action is in the top-right; Book Appointment navigates to registration. |
+| [`src/HealthCare/SuccessMessage.tsx`](../src/HealthCare/SuccessMessage.tsx) | Older registration-success screen with a link to login. The current `RegisterForm` navigates directly to `/Login` after success. |
+| [`src/HealthCare/BookingAppointmentMessage.tsx`](../src/HealthCare/BookingAppointmentMessage.tsx) | Patient-only welcome screen with a link to the appointment form. The current login flow sends patients directly to `/Appointment`, so this route is available but not the normal post-login destination. |
+| [`src/HealthCare/ConfirmationMessage.tsx`](../src/HealthCare/ConfirmationMessage.tsx) | Reads appointment details from React Router location state, displays the booking response, and always offers Log out. Details may be unavailable after a refresh because navigation state is not persistent; the logout action remains available. |
+| [`src/HealthCare/useLogout.ts`](../src/HealthCare/useLogout.ts) | Shared logout behavior used by dashboard and confirmation pages: calls the logout API, displays success/error feedback, always clears local credentials, and navigates to `/Login`. |
 
 ### API client and integration
 
 | File | What it does |
 |---|---|
-| [`src/api.js`](../src/api.js) | Creates Axios, configures the API base URL, defines request/response interceptors, centralizes `apiRequest()`, and exports named backend functions. |
-| [`src/api.test.js`](../src/api.test.js) | Uses Axios's adapter seam to verify endpoint URLs, filters, Bearer header, booking body, logout request, and normalized errors without requiring a running API. |
+| [`src/api.ts`](../src/api.ts) | Creates Axios, configures the API base URL, defines request/response interceptors, centralizes `apiRequest()`, and exports typed backend functions. |
+| [`tests/api.test.ts`](../tests/api.test.ts) | Uses Axios's adapter seam to verify endpoint URLs, filters, Bearer header, booking body, logout request, and normalized errors without requiring a running API. |
 
 ### Forms and page behavior
 
 | File | What it does |
 |---|---|
-| [`src/HealthCare/AddInputValues.js`](../src/HealthCare/AddInputValues.js) | Reusable labeled input component; also exports a reusable select component. |
-| [`src/HealthCare/RegisterForm.js`](../src/HealthCare/RegisterForm.js) | Maintains name/email/password state, performs basic client validation, calls `registerPatient`, shows a toast, and navigates to Login. |
-| [`src/HealthCare/LogIn.js`](../src/HealthCare/LogIn.js) | Maintains credential state, calls `loginUser`, stores token/profile in localStorage, and navigates based on returned role. |
-| [`src/HealthCare/Appointment.js`](../src/HealthCare/Appointment.js) | Loads catalog data, filters doctors by selected department, validates a future date/time, calls `createAppointment`, and passes the returned appointment to the confirmation route. |
-| [`src/HealthCare/DashboardPages.js`](../src/HealthCare/DashboardPages.js) | Renders the admin dashboards and a doctor dashboard. Admins can filter appointments by doctor or patient; DOCTOR accounts see appointments assigned to their linked profile. The shared dashboard header uses `useLogout`. |
-| [`src/HealthCare/DashboardPages.test.js`](../src/HealthCare/DashboardPages.test.js) | Tests sign-out behavior and confirms the doctor dashboard uses the doctor-scoped appointment API rather than the all-patients/admin endpoints. |
-| [`src/App.test.js`](../src/App.test.js) | Create React App starter test that still expects “Learn React”; that expectation is stale because the current app renders MediBook. |
+| [`src/HealthCare/AddInputValues.tsx`](../src/HealthCare/AddInputValues.tsx) | Reusable labeled input component; also exports a reusable select component. |
+| [`src/HealthCare/RegisterForm.tsx`](../src/HealthCare/RegisterForm.tsx) | Maintains name/email/password state, performs basic client validation, calls `registerPatient`, shows a toast, and navigates to Login. |
+| [`src/HealthCare/LogIn.tsx`](../src/HealthCare/LogIn.tsx) | Maintains credential state, calls `loginUser`, stores token/profile in localStorage, and navigates based on returned role. |
+| [`src/HealthCare/Appointment.tsx`](../src/HealthCare/Appointment.tsx) | Loads catalog data, filters doctors by selected department, validates a future date/time, calls `createAppointment`, and passes the returned appointment to the confirmation route. |
+| [`src/HealthCare/dashboards/AdminDashboard.tsx`](../src/HealthCare/dashboards/AdminDashboard.tsx) | Hospital overview, operational statistics, appointment search, and recent appointment table. |
+| [`src/HealthCare/dashboards/DoctorDashboard.tsx`](../src/HealthCare/dashboards/DoctorDashboard.tsx) | Shows a doctor's own assigned schedule or, for admins, a selected physician's schedule. |
+| [`src/HealthCare/dashboards/PatientDashboard.tsx`](../src/HealthCare/dashboards/PatientDashboard.tsx) | Shows a patient's appointments and document actions; admins can select a patient and review their appointments. |
+| [`src/HealthCare/dashboard/DashboardShell.tsx`](../src/HealthCare/dashboard/DashboardShell.tsx) | Shared responsive navigation, profile header, branding, and sign-out action. |
+| [`src/HealthCare/dashboard/DashboardComponents.tsx`](../src/HealthCare/dashboard/DashboardComponents.tsx) | Reusable statistics, appointment table, status, loading, alert, and memoized patient appointment components. |
+| [`tests/dashboard.test.tsx`](../tests/dashboard.test.tsx) | Tests sign-out behavior and confirms the doctor dashboard uses the doctor-scoped appointment API rather than the all-patients/admin endpoints. |
+| [`tests/routes.test.tsx`](../tests/routes.test.tsx) | Covers route access, role checks, and authentication redirects. |
 
 ### Shared presentation and test utilities
 
 | File | What it does |
 |---|---|
-| [`src/Toastify.js`](../src/Toastify.js) | Wraps `react-toastify` success, error, info, and warning notifications. |
-| [`src/index.css`](../src/index.css) | Loads Tailwind directives and defines full-height root/global page backgrounds. |
-| [`src/App.css`](../src/App.css) | Create React App starter styles; most project page styles come from Tailwind and HealthCare CSS. |
+| [`src/Toastify.ts`](../src/Toastify.ts) | Wraps `react-toastify` success, error, info, and warning notifications. |
+| [`src/index.css`](../src/index.css) | Loads Tailwind 4 and defines centralized theme tokens and global page styles. |
+| [`src/App.css`](../src/App.css) | Contains application-level styles; most project page styles come from Tailwind and HealthCare CSS. |
 | [`src/HealthCare/Style.css`](../src/HealthCare/Style.css) | Styles registration/login/booking/confirmation pages and shared form controls. |
-| [`src/HealthCare/DashboardPages.css`](../src/HealthCare/DashboardPages.css) | Styles dashboard layout, responsive statistic cards, navigation, and horizontally scrollable appointment table. |
-| [`src/setupTests.js`](../src/setupTests.js) | Imports jest-dom matchers for React Testing Library assertions. |
-| [`src/reportWebVitals.js`](../src/reportWebVitals.js) | Loads web-vitals functions only when a callback is passed. The current entry point calls it without a callback, so it records no metrics. |
+| [`src/HealthCare/DashboardPages.css`](../src/HealthCare/DashboardPages.css) | Shared dashboard and public landing styles, including responsive navigation, statistics, and tables. |
+| [`tests/setup.ts`](../tests/setup.ts) | Imports jest-dom matchers for React Testing Library assertions. |
+| [`src/auth/session.ts`](../src/auth/session.ts) | Safely parses the stored authentication profile. |
 
-## 3. `api.js`: Axios integration, explained step by step
+## 3. `api.ts`: Axios integration, explained step by step
 
 ### Base URL and shared instance
 
 ```js
 const API_BASE_URL = (
-  process.env.REACT_APP_API_URL || "http://localhost:3003"
+  import.meta.env.VITE_API_URL || "http://localhost:3003"
 ).replace(/\/+$/, "");
 ```
 
@@ -284,7 +288,7 @@ the appointment.
 
 - React dev server defaults to `http://localhost:3000`.
 - NestJS API is configured locally on port `3003`.
-- `REACT_APP_API_URL` controls the frontend's API origin; it does not set the
+- `VITE_API_URL` controls the frontend's API origin; it does not set the
   React server's port.
 - Backend `FRONTEND_URL` must match the browser's exact origin for CORS,
   including hostname and port.
@@ -293,7 +297,7 @@ Example frontend `.env`:
 
 ```dotenv
 PORT=3000
-REACT_APP_API_URL=http://localhost:3003
+VITE_API_URL=http://localhost:3003
 ```
 
 Restart React after changing environment variables. Never put database
@@ -302,11 +306,11 @@ are bundled into browser code.
 
 ## 8. Testing and known limitations
 
-- `api.test.js` uses a fake Axios adapter, so request-helper tests do not need a
+- `tests/api.test.ts` uses a fake Axios adapter, so request-helper tests do not need a
   live NestJS server or PostgreSQL.
-- `DashboardPages.test.js` covers the dashboard's logout button behavior.
-- `App.test.js` is stale: it expects the starter “Learn React” text, not the
-  MediBook landing page.
+- `tests/dashboard.test.tsx` covers the dashboard's logout button behavior.
+- The Vitest suite also covers the route/auth flow, booking, API contracts, and
+  `VITE_API_URL`; it runs without a live NestJS server or PostgreSQL.
 - `getMyAppointments()` exists, but no current frontend page calls it.
 - Confirmation details are passed through in-memory router state; refreshing
   that page loses the details, although the logout control remains available.
@@ -320,7 +324,7 @@ are bundled into browser code.
 ### English
 
 > The frontend is a React single-page application using React Router for
-> navigation. I centralized backend calls in `src/api.js` using Axios. The
+> navigation. I centralized backend calls in `src/api.ts` using Axios. The
 > request interceptor attaches the JWT from localStorage, while the response
 > interceptor normalizes server validation errors and network errors. Forms
 > call named API helpers, update React state, and navigate or show toast
@@ -332,7 +336,7 @@ are bundled into browser code.
 ### Telugu
 
 > “Frontend React single-page application. React Router pages navigate చేస్తుంది.
-> `src/api.js`లో shared Axios client ఉంది. Request interceptor localStorage
+> `src/api.ts`లో shared Axios client ఉంది. Request interceptor localStorage
 > నుంచి JWT తీసుకుని Bearer header పెడుతుంది; response interceptor backend
 > validation/network errorsని readable messageగా మార్చుతుంది. Booking requestలో
 > patient ID పంపము; backend verified JWT నుంచి patientని గుర్తిస్తుంది.
