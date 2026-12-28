@@ -1,0 +1,149 @@
+{
+  "generatedOnPlatform": "win32",
+  "projectType": "webapp",
+  "runtime": {
+    "kind": "node",
+    "executable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\node.exe",
+    "expectedVersion": "v22.22.0"
+  },
+  "setup": [
+    {
+      "command": "npm",
+      "args": [
+        "ci"
+      ],
+      "timeoutSeconds": 600
+    }
+  ],
+  "assertions": [
+    {
+      "name": "vite-type-check",
+      "kind": "process",
+      "command": "npm",
+      "args": [
+        "run",
+        "type-check"
+      ],
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 180
+    },
+    {
+      "name": "tests-pass",
+      "kind": "process",
+      "command": "npm",
+      "args": [
+        "test"
+      ],
+      "verificationMethod": "test-results",
+      "expected": "0",
+      "timeoutSeconds": 300
+    },
+    {
+      "name": "vite-production-build",
+      "kind": "process",
+      "command": "npm",
+      "args": [
+        "run",
+        "build"
+      ],
+      "verificationMethod": "exit-code",
+      "expected": "0",
+      "timeoutSeconds": 600
+    },
+    {
+      "name": "vite-dev-home-serves",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": [
+        "run",
+        "dev",
+        "--",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "4318",
+        "--strictPort"
+      ],
+      "url": "http://127.0.0.1:4318/",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "vite-dev-protected-route-fallback",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": [
+        "run",
+        "dev",
+        "--",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "4319",
+        "--strictPort"
+      ],
+      "url": "http://127.0.0.1:4319/dashboard/doctor",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "vite-start-alias-serves-home",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": [
+        "start",
+        "--",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "4322",
+        "--strictPort"
+      ],
+      "url": "http://127.0.0.1:4322/",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "vite-preview-home-serves",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": [
+        "run",
+        "preview",
+        "--",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "4178",
+        "--strictPort"
+      ],
+      "url": "http://127.0.0.1:4178/",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    },
+    {
+      "name": "vite-preview-protected-route-fallback",
+      "kind": "http-probe",
+      "startCommand": "npm",
+      "startArgs": [
+        "run",
+        "preview",
+        "--",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "4179",
+        "--strictPort"
+      ],
+      "url": "http://127.0.0.1:4179/dashboard/doctor",
+      "verificationMethod": "http-status",
+      "expected": "200",
+      "timeoutSeconds": 120
+    }
+  ]
+}

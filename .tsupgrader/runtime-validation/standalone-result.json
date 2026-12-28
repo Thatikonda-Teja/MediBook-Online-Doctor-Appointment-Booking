@@ -1,0 +1,365 @@
+{
+  "planHash": "c1decde03b241f9c93021e9a77624e8149d5ee8a798d110328692a31e22e6f9b",
+  "phase": "standalone",
+  "recordedAtUtc": "2026-12-27T08:19:01.1316640Z",
+  "retryCount": 3,
+  "resetBaseline": false,
+  "complete": true,
+  "result": {
+    "setupSucceeded": true,
+    "setupDurationMs": 89678,
+    "setupFailureOutput": null,
+    "assertions": [
+      {
+        "name": "vite-type-check",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E medibook-doctor-appointment-booking@0.1.0 type-check\r\n\u003E tsc --noEmit\r\n\r\n",
+        "durationMs": 2666
+      },
+      {
+        "name": "tests-pass",
+        "kind": "process",
+        "verificationMethod": "test-results",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E medibook-doctor-appointment-booking@0.1.0 test\r\n\u003E vitest run\r\n\r\n\r\n RUN  v5.1.2 D:/Teja_Projects/medibook-doctor-appointment-booking\r\n\r\n\r\n Test Files  4 passed (4)\r\n      Tests  27 passed (27)\r\n   Start at  13:48:32\r\n   Duration  9.78s (environment 39%, tests 23%, setup 22%, import 10%, transform 6%)\r\n\r\n",
+        "durationMs": 12807,
+        "testResults": {
+          "testFramework": "vitest",
+          "runnerDetectedFrom": "package_json",
+          "testsTotal": 27,
+          "testsPassed": 27,
+          "testsFailed": 0,
+          "testsSkipped": 0,
+          "parseFailed": false
+        }
+      },
+      {
+        "name": "vite-production-build",
+        "kind": "process",
+        "verificationMethod": "exit-code",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": 0,
+        "outputSample": "\r\n\u003E medibook-doctor-appointment-booking@0.1.0 build\r\n\u003E vite build\r\n\r\n\u001B[36mvite v8.4.6 \u001B[32mbuilding client environment for production...\u001B[36m\u001B[39m\r\ntransforming...\r\n\u2713 2398 modules transformed.\r\nrendering chunks...\r\ncomputing gzip size...\r\ndist/index.html                                        0.72 kB \u2502 gzip:  0.40 kB\r\ndist/assets/landing-vEFyvk6m.jpg                   1,038.23 kB\r\ndist/assets/Style-t7Do7jSR.css                         6.12 kB \u2502 gzip:  1.62 kB\r\ndist/assets/index-DATGUtHe.css                         9.46 kB \u2502 gzip:  2.98 kB\r\ndist/assets/DashboardPages-D7O1TToX.css               14.16 kB \u2502 gzip:  3.30 kB\r\ndist/assets/stethoscope-CdaHpj4k.js                    0.37 kB \u2502 gzip:  0.25 kB\r\ndist/assets/SuccessMessage-OVbROcwT.js                 0.46 kB \u2502 gzip:  0.32 kB\r\ndist/assets/useLogout-Crgn7h9K.js                      0.56 kB \u2502 gzip:  0.39 kB\r\ndist/assets/BookingAppointmentMessage-TyD_bmbh.js      0.65 kB \u2502 gzip:  0.38 kB\r\ndist/assets/upload-BPuwwFzs.js                         0.72 kB \u2502 gzip:  0.36 kB\r\ndist/assets/ConfirmationMessage-Bwfjho1L.js            2.08 kB \u2502 gzip:  0.80 kB\r\ndist/assets/RegisterForm-BnR33Ax9.js                   2.83 kB \u2502 gzip:  1.15 kB\r\ndist/assets/LogIn-Dey75-ud.js                          2.96 kB \u2502 gzip:  1.31 kB\r\ndist/assets/heart-pulse-5Y_mrRgx.js                    3.55 kB \u2502 gzip:  1.77 kB\r\ndist/assets/LandingPage-BMV4VC5R.js                    3.85 kB \u2502 gzip:  1.43 kB\r\ndist/assets/Appointment-BH-aK465.js                    6.46 kB \u2502 gzip:  2.31 kB\r\ndist/assets/DashboardPages--q0qd6GH.js                16.27 kB \u2502 gzip:  4.73 kB\r\ndist/assets/api-CmhXCUll.js                           59.84 kB \u2502 gzip: 22.00 kB\r\ndist/assets/index-BKvB5rXT.js                        293.23 kB \u2502 gzip: 92.66 kB\r\n\r\n\u001B[32m\u2713 built in 1.61s\u001B[39m\r\n",
+        "durationMs": 4960
+      },
+      {
+        "name": "vite-dev-home-serves",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#123C46\u0022 /\u003E\r\n    \u003Cmeta\r\n      name=\u0022description\u0022\r\n      content=\u0022Aurevia Health \u2014 coordinated care, made personal.\u0022\r\n    /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 href=\u0022/favicon.ico\u0022 /\u003E\r\n    \u003Clink rel=\u0022apple-touch-icon\u0022 href=\u0022/logo192.png\u0022 /\u003E\r\n    \u003Clink rel=\u0022manifest\u0022 href=\u0022/manifest.json\u0022 /\u003E\r\n    \u003Ctitle\u003EAurevia Health\u003C/title\u003E\r\n  \u003C/head\u003E\r\n  \u003Cbody\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.tsx\u0022\u003E\u003C/script\u003E\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n\n--- server output ---\n\r\n\u003E medibook-doctor-appointment-booking@0.1.0 dev\r\n\u003E vite --host 127.0.0.1 --port 4318 --strictPort\r\n\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v8.4.6\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m1462\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m4318\u001B[22m/\u001B[39m\r\n",
+        "durationMs": 3469
+      },
+      {
+        "name": "vite-dev-protected-route-fallback",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#123C46\u0022 /\u003E\r\n    \u003Cmeta\r\n      name=\u0022description\u0022\r\n      content=\u0022Aurevia Health \u2014 coordinated care, made personal.\u0022\r\n    /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 href=\u0022/favicon.ico\u0022 /\u003E\r\n    \u003Clink rel=\u0022apple-touch-icon\u0022 href=\u0022/logo192.png\u0022 /\u003E\r\n    \u003Clink rel=\u0022manifest\u0022 href=\u0022/manifest.json\u0022 /\u003E\r\n    \u003Ctitle\u003EAurevia Health\u003C/title\u003E\r\n  \u003C/head\u003E\r\n  \u003Cbody\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.tsx\u0022\u003E\u003C/script\u003E\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n\n--- server output ---\n\r\n\u003E medibook-doctor-appointment-booking@0.1.0 dev\r\n\u003E vite --host 127.0.0.1 --port 4319 --strictPort\r\n\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v8.4.6\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m1209\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m4319\u001B[22m/\u001B[39m\r\n",
+        "durationMs": 2935
+      },
+      {
+        "name": "vite-start-alias-serves-home",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n  \u003Chead\u003E\n    \u003Cscript type=\u0022module\u0022\u003Eimport { injectIntoGlobalHook } from \u0022/@react-refresh\u0022;\ninjectIntoGlobalHook(window);\nwindow.$RefreshReg$ = () =\u003E {};\nwindow.$RefreshSig$ = () =\u003E (type) =\u003E type;\u003C/script\u003E\n\n    \u003Cscript type=\u0022module\u0022 src=\u0022/@vite/client\u0022\u003E\u003C/script\u003E\n\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#123C46\u0022 /\u003E\r\n    \u003Cmeta\r\n      name=\u0022description\u0022\r\n      content=\u0022Aurevia Health \u2014 coordinated care, made personal.\u0022\r\n    /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 href=\u0022/favicon.ico\u0022 /\u003E\r\n    \u003Clink rel=\u0022apple-touch-icon\u0022 href=\u0022/logo192.png\u0022 /\u003E\r\n    \u003Clink rel=\u0022manifest\u0022 href=\u0022/manifest.json\u0022 /\u003E\r\n    \u003Ctitle\u003EAurevia Health\u003C/title\u003E\r\n  \u003C/head\u003E\r\n  \u003Cbody\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\n    \u003Cscript type=\u0022module\u0022 src=\u0022/src/main.tsx\u0022\u003E\u003C/script\u003E\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n\n--- server output ---\n\r\n\u003E medibook-doctor-appointment-booking@0.1.0 start\r\n\u003E vite --host 127.0.0.1 --port 4322 --strictPort\r\n\r\n\r\n  \u001B[32m\u001B[1mVITE\u001B[22m v8.4.6\u001B[39m  \u001B[2mready in \u001B[0m\u001B[1m1022\u001B[22m\u001B[2m\u001B[0m ms\u001B[22m\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m4322\u001B[22m/\u001B[39m\r\n",
+        "durationMs": 2932
+      },
+      {
+        "name": "vite-preview-home-serves",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n  \u003Chead\u003E\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#123C46\u0022 /\u003E\r\n    \u003Cmeta\r\n      name=\u0022description\u0022\r\n      content=\u0022Aurevia Health \u2014 coordinated care, made personal.\u0022\r\n    /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 href=\u0022/favicon.ico\u0022 /\u003E\r\n    \u003Clink rel=\u0022apple-touch-icon\u0022 href=\u0022/logo192.png\u0022 /\u003E\r\n    \u003Clink rel=\u0022manifest\u0022 href=\u0022/manifest.json\u0022 /\u003E\r\n    \u003Ctitle\u003EAurevia Health\u003C/title\u003E\r\n    \u003Cscript type=\u0022module\u0022 crossorigin src=\u0022/assets/index-BKvB5rXT.js\u0022\u003E\u003C/script\u003E\n    \u003Clink rel=\u0022stylesheet\u0022 crossorigin href=\u0022/assets/index-DATGUtHe.css\u0022\u003E\n  \u003C/head\u003E\r\n  \u003Cbody\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n\n--- server output ---\n\r\n\u003E medibook-doctor-appointment-booking@0.1.0 preview\r\n\u003E vite preview --host 127.0.0.1 --port 4178 --strictPort\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m4178\u001B[22m/\u001B[39m\r\n",
+        "durationMs": 2514
+      },
+      {
+        "name": "vite-preview-protected-route-fallback",
+        "kind": "http-probe",
+        "verificationMethod": "http-status",
+        "passed": true,
+        "timedOut": false,
+        "skipped": false,
+        "skippedReason": null,
+        "exitCode": null,
+        "outputSample": "HTTP 200\n\u003C!doctype html\u003E\r\n\u003Chtml lang=\u0022en\u0022\u003E\r\n  \u003Chead\u003E\r\n    \u003Cmeta charset=\u0022UTF-8\u0022 /\u003E\r\n    \u003Cmeta name=\u0022viewport\u0022 content=\u0022width=device-width, initial-scale=1.0\u0022 /\u003E\r\n    \u003Cmeta name=\u0022theme-color\u0022 content=\u0022#123C46\u0022 /\u003E\r\n    \u003Cmeta\r\n      name=\u0022description\u0022\r\n      content=\u0022Aurevia Health \u2014 coordinated care, made personal.\u0022\r\n    /\u003E\r\n    \u003Clink rel=\u0022icon\u0022 href=\u0022/favicon.ico\u0022 /\u003E\r\n    \u003Clink rel=\u0022apple-touch-icon\u0022 href=\u0022/logo192.png\u0022 /\u003E\r\n    \u003Clink rel=\u0022manifest\u0022 href=\u0022/manifest.json\u0022 /\u003E\r\n    \u003Ctitle\u003EAurevia Health\u003C/title\u003E\r\n    \u003Cscript type=\u0022module\u0022 crossorigin src=\u0022/assets/index-BKvB5rXT.js\u0022\u003E\u003C/script\u003E\n    \u003Clink rel=\u0022stylesheet\u0022 crossorigin href=\u0022/assets/index-DATGUtHe.css\u0022\u003E\n  \u003C/head\u003E\r\n  \u003Cbody\u003E\r\n    \u003Cdiv id=\u0022root\u0022\u003E\u003C/div\u003E\r\r\n  \u003C/body\u003E\r\n\u003C/html\u003E\r\n\n--- server output ---\n\r\n\u003E medibook-doctor-appointment-booking@0.1.0 preview\r\n\u003E vite preview --host 127.0.0.1 --port 4179 --strictPort\r\n\r\n  \u001B[32m\u279C\u001B[39m  \u001B[1mLocal\u001B[22m:   \u001B[36mhttp://127.0.0.1:\u001B[1m4179\u001B[22m/\u001B[39m\r\n",
+        "durationMs": 2079
+      }
+    ],
+    "executions": [
+      {
+        "source": "setup[0]",
+        "resolvedExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "args": [
+          "ci"
+        ],
+        "cwd": "D:\\Teja_Projects\\medibook-doctor-appointment-booking",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\node.exe",
+        "nodeVersion": "v22.22.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "packageManagerVersion": "10.9.4",
+        "cleanup": {
+          "RootProcessId": 15924,
+          "Completed": true,
+          "ProcessesObserved": 5,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "vite-type-check",
+        "resolvedExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "args": [
+          "run",
+          "type-check"
+        ],
+        "cwd": "D:\\Teja_Projects\\medibook-doctor-appointment-booking",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\node.exe",
+        "nodeVersion": "v22.22.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "packageManagerVersion": "10.9.4",
+        "cleanup": {
+          "RootProcessId": 22324,
+          "Completed": true,
+          "ProcessesObserved": 8,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "tests-pass",
+        "resolvedExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "args": [
+          "test"
+        ],
+        "cwd": "D:\\Teja_Projects\\medibook-doctor-appointment-booking",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\node.exe",
+        "nodeVersion": "v22.22.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "packageManagerVersion": "10.9.4",
+        "cleanup": {
+          "RootProcessId": 24924,
+          "Completed": true,
+          "ProcessesObserved": 12,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "vite-production-build",
+        "resolvedExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "args": [
+          "run",
+          "build"
+        ],
+        "cwd": "D:\\Teja_Projects\\medibook-doctor-appointment-booking",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\node.exe",
+        "nodeVersion": "v22.22.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "packageManagerVersion": "10.9.4",
+        "cleanup": {
+          "RootProcessId": 12180,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 1,
+          "Failure": null
+        }
+      },
+      {
+        "source": "vite-dev-home-serves",
+        "resolvedExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "4318",
+          "--strictPort"
+        ],
+        "cwd": "D:\\Teja_Projects\\medibook-doctor-appointment-booking",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\node.exe",
+        "nodeVersion": "v22.22.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "packageManagerVersion": "10.9.4",
+        "cleanup": {
+          "RootProcessId": 4436,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 5,
+          "Failure": null
+        }
+      },
+      {
+        "source": "vite-dev-protected-route-fallback",
+        "resolvedExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "args": [
+          "run",
+          "dev",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "4319",
+          "--strictPort"
+        ],
+        "cwd": "D:\\Teja_Projects\\medibook-doctor-appointment-booking",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\node.exe",
+        "nodeVersion": "v22.22.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "packageManagerVersion": "10.9.4",
+        "cleanup": {
+          "RootProcessId": 13740,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 5,
+          "Failure": null
+        }
+      },
+      {
+        "source": "vite-start-alias-serves-home",
+        "resolvedExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "args": [
+          "start",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "4322",
+          "--strictPort"
+        ],
+        "cwd": "D:\\Teja_Projects\\medibook-doctor-appointment-booking",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\node.exe",
+        "nodeVersion": "v22.22.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "packageManagerVersion": "10.9.4",
+        "cleanup": {
+          "RootProcessId": 10204,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 5,
+          "Failure": null
+        }
+      },
+      {
+        "source": "vite-preview-home-serves",
+        "resolvedExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "args": [
+          "run",
+          "preview",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "4178",
+          "--strictPort"
+        ],
+        "cwd": "D:\\Teja_Projects\\medibook-doctor-appointment-booking",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\node.exe",
+        "nodeVersion": "v22.22.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "packageManagerVersion": "10.9.4",
+        "cleanup": {
+          "RootProcessId": 13860,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 5,
+          "Failure": null
+        }
+      },
+      {
+        "source": "vite-preview-protected-route-fallback",
+        "resolvedExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "args": [
+          "run",
+          "preview",
+          "--",
+          "--host",
+          "127.0.0.1",
+          "--port",
+          "4179",
+          "--strictPort"
+        ],
+        "cwd": "D:\\Teja_Projects\\medibook-doctor-appointment-booking",
+        "env": {},
+        "prependPath": [],
+        "platform": "win32",
+        "nodeExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\node.exe",
+        "nodeVersion": "v22.22.0",
+        "packageManager": "npm",
+        "packageManagerExecutable": "C:\\Users\\hp\\AppData\\Local\\nvm\\v22.22.0\\npm.cmd",
+        "packageManagerVersion": "10.9.4",
+        "cleanup": {
+          "RootProcessId": 25472,
+          "Completed": true,
+          "ProcessesObserved": 7,
+          "ProcessesTerminated": 5,
+          "Failure": null
+        }
+      }
+    ]
+  }
+}

@@ -88,14 +88,17 @@ Response: PostgreSQL -> Repository -> Service -> Controller
 
 ### Frontend structure
 
-- `src/index.js` mounts the React application using `createRoot` and
+- `src/main.tsx` mounts the React application using `createRoot` and
   `React.StrictMode`.
-- `src/App.js` defines routes with React Router.
+- `src/App.tsx` defines lazy-loaded routes with React Router.
 - `src/HealthCare/` contains the landing, registration, login, booking,
   confirmation, route-protection, and dashboard components.
-- `src/api.js` is the shared Axios client and the collection of named API
+- `src/api.ts` is the typed Axios client and the collection of named API
   functions.
-- `src/Toastify.js` wraps success, error, and informational toast messages.
+- `src/Toastify.ts` wraps success, error, and informational toast messages.
+
+Vite is the only frontend build and development system. The TypeScript
+application entry is `src/main.tsx`; production assets are emitted to `dist/`.
 
 For a frontend-focused, file-by-file walkthrough—including the Axios
 interceptors and component request flows—see
@@ -115,7 +118,7 @@ The API source is in the sibling `pb-sol-api` repository:
 
 ### Complete request and response example
 
-For booking, the frontend calls `createAppointment()` in `src/api.js` with
+For booking, the frontend calls `createAppointment()` in `src/api.ts` with
 `doctorId`, `appointmentDate`, `appointmentTime`, and optional `reason`.
 The Axios request interceptor adds `Authorization: Bearer <token>` if a token is
 stored. NestJS routes `POST /appointments` to `AppointmentController`. The JWT
@@ -132,18 +135,18 @@ data. The response JSON is displayed by the confirmation page.
 
 | Process | Port | Configuration |
 |---|---:|---|
-| React development server | 3000 by default | `react-scripts start`; may use `PORT` from the frontend environment. |
+| React development server | 3000 in `.env.example`; otherwise Vite's default 5173 | `npm run dev`; may use `PORT` from the frontend environment. |
 | NestJS API | 3003 in the current local setup | API `.env` has `PORT=3003`; `main.ts` falls back to 3000 if PORT is absent. |
 | PostgreSQL | 5432 by default | `DB_PORT` in the API `.env`. |
 
-The frontend's `REACT_APP_API_URL` sets the API destination; it does **not** set
+The frontend's `VITE_API_URL` sets the API destination; it does **not** set
 the React dev-server port. The Axios client defaults to
 `http://localhost:3003`. Create or update the frontend `.env` if you want to be
 explicit:
 
 ```dotenv
 PORT=3000
-REACT_APP_API_URL=http://localhost:3003
+VITE_API_URL=http://localhost:3003
 ```
 
 The backend `.env` should contain local values for `DB_HOST`, `DB_PORT`,
@@ -191,10 +194,11 @@ actual passwords and JWT secrets private and never commit `.env`.
 | `npm run migration:create -- src/migrations/Name` | API | Create an empty migration file. |
 | `npm run migration:generate -- Name` | API | Generate a migration based on TypeORM metadata/database differences; review generated SQL before applying. |
 | `npm run start:dev` | API | Start NestJS in watch mode. |
-| `npm run build` | API or frontend | Compile the NestJS API or create the React production build. |
+| `npm run build` | API or frontend | Compile the NestJS API or create the Vite production build in `dist/`. |
 | `npm test -- --runInBand <test-file>` | API | Run selected Jest tests once. |
-| `npm test -- --watchAll=false <test-file>` | Frontend | Run a selected Create React App/Jest test once. |
-| `npm start` | Frontend | Start the React development server. |
+| `npm test -- <test-file>` | Frontend | Run a selected Vitest test once. |
+| `npm run dev` | Frontend | Start the Vite development server. |
+| `npm run preview` | Frontend | Preview the production build locally. |
 
 ## 4. NestJS fundamentals used here
 
@@ -209,7 +213,7 @@ actual passwords and JWT secrets private and never commit `.env`.
 | Guard | Runs before the route handler and returns whether access is permitted. `JwtAuthGuard` authenticates; `RolesGuard` checks role metadata. |
 | Pipe | Transforms or validates route arguments. The global `ValidationPipe` applies DTO validation, strips non-whitelisted fields, rejects extra fields, and transforms input. |
 | Middleware | Runs before route handling, often for logging, cookies, or request processing. No project-specific custom middleware is registered in the inspected source. Nest's CORS integration is configured in bootstrap. |
-| Interceptor | Can wrap a request/response inside Nest. No NestJS interceptor is registered. The frontend has Axios request/response interceptors in `src/api.js`; do not confuse these with Nest interceptors. |
+| Interceptor | Can wrap a request/response inside Nest. No NestJS interceptor is registered. The frontend has Axios request/response interceptors in `src/api.ts`; do not confuse these with Nest interceptors. |
 | Repository | TypeORM's data-access object. Services call `find`, `save`, `count`, or `createQueryBuilder` through injected repositories. |
 
 ### Why NestJS here, compared fairly with Express
@@ -715,8 +719,8 @@ the security boundary.
 
 ## 11. React and Axios integration
 
-`src/api.js` creates one Axios client with the base URL
-`REACT_APP_API_URL || http://localhost:3003`.
+`src/api.ts` creates one Axios client with the base URL
+`VITE_API_URL || http://localhost:3003`.
 
 - Request interceptor: reads `authToken` and attaches a Bearer header.
 - Response interceptor: returns successful Axios responses unchanged; on
@@ -733,7 +737,7 @@ and shows toast messages. The Axios interceptor attaches a token whenever one
 exists, including on public requests; the backend still decides whether the
 endpoint needs authentication.
 
-The frontend test `src/api.test.js` checks catalog URLs/filters, Bearer token
+The frontend test `tests/api.test.ts` checks catalog URLs/filters, Bearer token
 attachment, that appointment creation does not send patient ID, the logout
 request, and server/network error handling.
 
@@ -865,11 +869,10 @@ The focused checks run during implementation include:
 - Frontend Axios API-client tests, including the logout request.
 
 Do not state “all tests pass”: the full suites were not established as clean.
-The frontend `App.test.js` still expects the old “Learn React” starter page,
-while the current app renders the MediBook landing page. Several older Nest
-controller/service specs lack mocked dependencies. The complete PostgreSQL
-migration and browser end-to-end booking flow should be run and verified
-separately before claiming full runtime verification.
+The current frontend validation uses Vitest and covers API request contracts,
+route access, authentication, booking, and dashboard behavior. Backend test
+gaps and live PostgreSQL/browser booking verification remain separate from
+those frontend checks.
 
 ## 15. Important code walkthroughs
 
@@ -910,7 +913,7 @@ separately before claiming full runtime verification.
 
 ### `api.js`
 
-1. Read API base URL from `REACT_APP_API_URL`, else localhost:3003.
+1. Read API base URL from `VITE_API_URL`, else localhost:3003.
 2. Create one Axios instance.
 3. Request interceptor reads localStorage token and sets Authorization.
 4. Response interceptor returns successes or maps server/network errors.
@@ -1087,7 +1090,8 @@ component displays it.
 
 ### How do you test the project?
 
-**Short:** Jest tests focused behavior, and build commands verify compilation.
+**Short:** Vitest tests focused frontend behavior, and build commands verify
+compilation.
 
 **Example:** Tests cover patient-default registration, role checking,
 appointment ownership, time DTO formats, and Axios headers/errors. The entire
