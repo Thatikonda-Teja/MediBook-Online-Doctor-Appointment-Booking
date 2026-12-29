@@ -4,13 +4,17 @@ import type {
   AdminAppointmentFilters,
   Appointment,
   AppointmentDocument,
+  AppointmentQuery,
+  AppointmentStatusOption,
   CreateAppointmentRequest,
   DashboardStats,
   Department,
   Doctor,
+  DoctorAppointmentPage,
   LoginRequest,
   LoginResponse,
   PatientSummary,
+  PatientAppointmentPage,
   RegisterPatientRequest,
 } from "./types";
 
@@ -103,8 +107,14 @@ export function createAppointment(
   return apiRequest("/appointments", { method: "POST", body: appointment });
 }
 
-export function getMyAppointments(): Promise<Appointment[]> {
-  return apiRequest("/appointments/my");
+export function getMyAppointments(
+  query: AppointmentQuery = {},
+): Promise<PatientAppointmentPage> {
+  return apiRequest("/appointments/my", { params: { ...query } });
+}
+
+export function getAppointmentStatuses(): Promise<AppointmentStatusOption[]> {
+  return apiRequest("/appointments/statuses");
 }
 
 export async function uploadAppointmentDocument(
@@ -150,6 +160,8 @@ export function getAdminAppointments(
   return apiRequest("/admin/appointments", { params });
 }
 
-export function getMyDoctorAppointments(): Promise<Appointment[]> {
-  return apiRequest("/doctors/me/appointments");
+export function getMyDoctorAppointments(
+  query: AppointmentQuery = {},
+): Promise<DoctorAppointmentPage> {
+  return apiRequest("/doctors/me/appointments", { params: { ...query } });
 }

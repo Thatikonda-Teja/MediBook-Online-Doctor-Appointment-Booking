@@ -5,9 +5,12 @@ import {
   apiClient,
   createAppointment,
   downloadAppointmentDocument,
+  getAppointmentStatuses,
   getAdminAppointments,
   getDepartments,
   getDoctors,
+  getMyAppointments,
+  getMyDoctorAppointments,
   getPatients,
   logoutUser,
   registerPatient,
@@ -41,12 +44,14 @@ describe("API client", () => {
     await getDepartments();
     await getDoctors();
     await getDoctors("2");
+    await getAppointmentStatuses();
 
     expect(API_BASE_URL).toBe("http://localhost:3003");
     expect(requests.map(({ url, params }) => [url, params])).toEqual([
       ["/departments", undefined],
       ["/doctors", undefined],
       ["/doctors", { departmentId: "2" }],
+      ["/appointments/statuses", undefined],
     ]);
   });
 
@@ -95,6 +100,30 @@ describe("API client", () => {
       ["/admin/appointments", { doctorId: "2", patientId: "7" }],
     ]);
     expect(JSON.parse(requests[0].data as string)).toEqual(registration);
+  });
+
+  it("sends appointment filters and pagination to the backend", async () => {
+    const query = {
+      dateFrom: "2026-10-01",
+      dateTo: "2026-10-31",
+      timeFrom: "09:00",
+      timeTo: "17:00",
+      doctorName: "Asha",
+      departmentName: "Cardiology",
+      status: "CONFIRMED",
+      page: 2,
+      limit: 20,
+      sortBy: "doctorName" as const,
+      sortOrder: "ASC" as const,
+    };
+
+    await getMyAppointments(query);
+    await getMyDoctorAppointments(query);
+
+    expect(requests.map(({ url, params }) => [url, params])).toEqual([
+      ["/appointments/my", query],
+      ["/doctors/me/appointments", query],
+    ]);
   });
 
   it("preserves appointment document upload and download contracts", async () => {
