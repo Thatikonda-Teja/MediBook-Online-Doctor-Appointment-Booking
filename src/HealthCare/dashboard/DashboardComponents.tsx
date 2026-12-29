@@ -129,6 +129,7 @@ export function AppointmentTable({
 interface PatientAppointmentCardProps {
   appointment: Appointment;
   uploading: boolean;
+  uploadDisabled: boolean;
   downloadingDocumentId: number | null;
   onUpload: (
     event: ChangeEvent<HTMLInputElement>,
@@ -143,6 +144,7 @@ interface PatientAppointmentCardProps {
 export const PatientAppointmentCard = memo(function PatientAppointmentCard({
   appointment,
   uploading,
+  uploadDisabled,
   downloadingDocumentId,
   onUpload,
   onDownload,
@@ -166,31 +168,61 @@ export const PatientAppointmentCard = memo(function PatientAppointmentCard({
         </span>
         <span>{appointment.reason || "General consultation"}</span>
       </div>
-      <div className="document-actions">
-        {appointment.documents?.map((file) => (
-          <button
-            type="button"
-            key={file.id}
-            onClick={() => onDownload(appointment.id, file)}
-            disabled={downloadingDocumentId === file.id}
+      <section
+        className="patient-documents"
+        aria-label={`Reports for appointment ${appointment.id}`}
+      >
+        <div className="patient-documents-heading">
+          <div>
+            <strong>Reports</strong>
+            <span>
+              {appointment.documents?.length ?? 0} uploaded
+            </span>
+          </div>
+          <label
+            className={`upload-document ${uploadDisabled ? "is-disabled" : ""}`}
+            htmlFor={`appointment-report-${appointment.id}`}
+            aria-disabled={uploadDisabled}
           >
-            <Download size={15} />{" "}
-            {downloadingDocumentId === file.id
-              ? "Downloading..."
-              : file.originalName}
-          </button>
-        ))}
-        <label className="upload-document">
-          <Upload size={15} />
-          {uploading ? "Uploading..." : "Add report"}
+            <Upload size={15} aria-hidden="true" />
+            {uploading ? "Uploading..." : "Add report"}
+          </label>
           <input
+            id={`appointment-report-${appointment.id}`}
+            className="sr-only"
             type="file"
             accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+            aria-label={`Add report for appointment ${appointment.id}`}
             onChange={(event) => onUpload(event, appointment.id)}
-            disabled={uploading}
+            disabled={uploadDisabled}
           />
-        </label>
-      </div>
+        </div>
+        {appointment.documents?.length ? (
+          <ul className="document-list">
+            {appointment.documents.map((file) => (
+              <li className="document-item" key={file.id}>
+                <span className="document-name" title={file.originalName}>
+                  {file.originalName}
+                </span>
+                <button
+                  type="button"
+                  className="document-download"
+                  aria-label={`Download ${file.originalName}`}
+                  onClick={() => onDownload(appointment.id, file)}
+                  disabled={downloadingDocumentId === file.id}
+                >
+                  <Download size={15} aria-hidden="true" />
+                  {downloadingDocumentId === file.id
+                    ? "Downloading..."
+                    : "Download"}
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="document-empty">No reports attached to this visit.</p>
+        )}
+      </section>
     </article>
   );
 });

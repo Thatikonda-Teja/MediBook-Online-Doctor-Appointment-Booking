@@ -9,20 +9,24 @@ import {
   vi,
 } from "vitest";
 import {
+  getAppointmentStatuses,
   getAdminAppointments,
+  getDepartments,
   getDashboardStats,
   getDoctors,
   getMyDoctorAppointments,
   getPatients,
   logoutUser,
 } from "../src/api";
-import { appointment } from "./fixtures";
+import { doctorAppointmentPage } from "./fixtures";
 import AdminDashboard from "../src/HealthCare/dashboards/AdminDashboard";
 import DoctorDashboard from "../src/HealthCare/dashboards/DoctorDashboard";
 import ProtectedRoute from "../src/HealthCare/ProtectedRoute";
 
 vi.mock("../src/api", () => ({
+  getAppointmentStatuses: vi.fn(),
   getAdminAppointments: vi.fn(),
+  getDepartments: vi.fn(),
   getDashboardStats: vi.fn(),
   getDoctors: vi.fn(),
   getMyAppointments: vi.fn(),
@@ -58,7 +62,12 @@ describe("dashboard access and sign out", () => {
     });
     vi.mocked(getAdminAppointments).mockResolvedValue([]);
     vi.mocked(getDoctors).mockResolvedValue([]);
-    vi.mocked(getMyDoctorAppointments).mockResolvedValue([]);
+    vi.mocked(getDepartments).mockResolvedValue([]);
+    vi.mocked(getAppointmentStatuses).mockResolvedValue([]);
+    vi.mocked(getMyDoctorAppointments).mockResolvedValue({
+      ...doctorAppointmentPage,
+      data: [],
+    });
     vi.mocked(getPatients).mockResolvedValue([]);
     vi.mocked(logoutUser).mockResolvedValue({ message: "Logged out" });
   });
@@ -95,7 +104,7 @@ describe("dashboard access and sign out", () => {
         roles: ["DOCTOR"],
       }),
     );
-    vi.mocked(getMyDoctorAppointments).mockResolvedValue([appointment]);
+    vi.mocked(getMyDoctorAppointments).mockResolvedValue(doctorAppointmentPage);
 
     render(
       <MemoryRouter initialEntries={["/dashboard/doctor"]}>
@@ -113,9 +122,33 @@ describe("dashboard access and sign out", () => {
       </MemoryRouter>,
     );
 
+    const currentHour = new Date().getHours();
+    const expectedGreeting =
+      currentHour < 12
+        ? "Good morning"
+        : currentHour < 18
+          ? "Good afternoon"
+          : "Good evening";
+    expect(
+      await screen.findByRole("heading", {
+        name: `${expectedGreeting}, Doctor`,
+      }),
+    ).toBeInTheDocument();
     expect(await screen.findByText("Test Patient")).toBeInTheDocument();
     expect(screen.getByText("patient@example.com")).toBeInTheDocument();
-    expect(getMyDoctorAppointments).toHaveBeenCalledTimes(1);
+    expect(screen.queryByLabelText("Doctor name")).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Filters and sorting" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByLabelText("Doctor name")).toBeEnabled(),
+    );
+    expect(getMyDoctorAppointments).toHaveBeenCalledWith({
+      page: 1,
+      limit: 10,
+      sortBy: "appointmentDate",
+      sortOrder: "DESC",
+    });
     expect(getPatients).not.toHaveBeenCalled();
     expect(getAdminAppointments).not.toHaveBeenCalled();
   });

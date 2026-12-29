@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { ChangeEvent } from "react";
 import {
   CalendarDays,
@@ -18,9 +18,13 @@ import { getStoredUser } from "../../auth/session";
 import type {
   Appointment,
   AppointmentDocument,
+  AppointmentQuery,
+  PatientAppointmentPage,
   PatientSummary,
 } from "../../types";
 import DashboardShell from "../dashboard/DashboardShell";
+import AppointmentFilterSidebar from "../dashboard/AppointmentFilterSidebar";
+import AppointmentPagination from "../dashboard/AppointmentPagination";
 import {
   AppointmentTable,
   DashboardAlert,
@@ -29,6 +33,13 @@ import {
   StatsSkeleton,
 } from "../dashboard/DashboardComponents";
 
+const INITIAL_QUERY: AppointmentQuery = {
+  page: 1,
+  limit: 10,
+  sortBy: "appointmentDate",
+  sortOrder: "DESC",
+};
+
 function getErrorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "An unexpected error occurred.";
 }
@@ -36,9 +47,18 @@ function getErrorMessage(error: unknown): string {
 export default function PatientDashboard() {
   const [patients, setPatients] = useState<PatientSummary[]>([]);
   const [patientId, setPatientId] = useState("");
-  const [appointments, setAppointments] = useState<Appointment[]>([]);
+  const [adminAppointments, setAdminAppointments] = useState<Appointment[]>([]);
+  const [pageData, setPageData] = useState<PatientAppointmentPage | null>(null);
+  const [query, setQuery] = useState<AppointmentQuery>(INITIAL_QUERY);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const currentHour = new Date().getHours();
+  const currentGreeting =
+    currentHour < 12
+      ? "Good morning"
+      : currentHour < 18
+        ? "Good afternoon"
+        : "Good evening";
   const [uploadingAppointmentId, setUploadingAppointmentId] = useState<
     number | null
   >(null);
@@ -48,23 +68,21 @@ export default function PatientDashboard() {
   const navigate = useNavigate();
   const user = getStoredUser();
   const isAdmin = user?.roles.includes("ADMIN") ?? false;
-
+  const appointments = pageData?.data ?? [];
+  const nextAppointment = pageData?.summary.nextAppointment ?? null;
+  
   useEffect(() => {
+    if (!isAdmin) return;
     let isCurrent = true;
     setError("");
     setLoading(true);
 
-    const request = isAdmin
-      ? getPatients().then((rows) => {
-          if (!isCurrent) return;
-          setPatients(rows);
-          if (rows.length) setPatientId(String(rows[0].id));
-        })
-      : getMyAppointments().then((rows) => {
-          if (isCurrent) setAppointments(rows);
-        });
-
-    request
+    getPatients()
+      .then((rows) => {
+        if (!isCurrent) return;
+        setPatients(rows);
+        setPatientId(rows.length ? String(rows[0].id) : "");
+      })
       .catch((requestError: unknown) => {
         if (isCurrent) setError(getErrorMessage(requestError));
       })
@@ -78,6 +96,28 @@ export default function PatientDashboard() {
   }, [isAdmin]);
 
   useEffect(() => {
+    if (isAdmin) return;
+    let isCurrent = true;
+    setError("");
+    setLoading(true);
+
+    getMyAppointments(query)
+      .then((result) => {
+        if (isCurrent) setPageData(result);
+      })
+      .catch((requestError: unknown) => {
+        if (isCurrent) setError(getErrorMessage(requestError));
+      })
+      .finally(() => {
+        if (isCurrent) setLoading(false);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [isAdmin, query]);
+
+  useEffect(() => {
     if (!isAdmin || !patientId) return;
     let isCurrent = true;
     setError("");
@@ -85,7 +125,7 @@ export default function PatientDashboard() {
 
     getAdminAppointments({ patientId })
       .then((rows) => {
-        if (isCurrent) setAppointments(rows);
+        if (isCurrent) setAdminAppointments(rows);
       })
       .catch((requestError: unknown) => {
         if (isCurrent) setError(getErrorMessage(requestError));
@@ -100,10 +140,7 @@ export default function PatientDashboard() {
   }, [isAdmin, patientId]);
 
   const handleUpload = useCallback(
-    async (
-      event: ChangeEvent<HTMLInputElement>,
-      appointmentId: number,
-    ) => {
+    async (event: ChangeEvent<HTMLInputElement>, appointmentId: number) => {
       const file = event.target.files?.[0];
       if (!file) return;
 
@@ -115,18 +152,27 @@ export default function PatientDashboard() {
           file,
           "medical-report",
         );
-        setAppointments((currentAppointments) =>
-          currentAppointments.map((appointment) =>
-            appointment.id === appointmentId
-              ? {
-                  ...appointment,
-                  documents: [
-                    ...(appointment.documents || []),
-                    uploadedDocument,
-                  ],
-                }
-              : appointment,
-          ),
+        setPageData((current) =>
+          current
+            ? {
+                ...current,
+                data: current.data.map((appointment) =>
+                  appointment.id === appointmentId
+                    ? {
+                        ...appointment,
+                        documents: [
+                          ...(appointment.documents || []),
+                          uploadedDocument,
+                        ],
+                      }
+                    : appointment,
+                ),
+                summary: {
+                  ...current.summary,
+                  documentCount: current.summary.documentCount + 1,
+                },
+              }
+            : current,
         );
       } catch (requestError: unknown) {
         setError(getErrorMessage(requestError));
@@ -164,40 +210,15 @@ export default function PatientDashboard() {
     [],
   );
 
-  const patientOverview = useMemo(() => {
-    const today = new Date();
-    const todayKey = [
-      today.getFullYear(),
-      String(today.getMonth() + 1).padStart(2, "0"),
-      String(today.getDate()).padStart(2, "0"),
-    ].join("-");
-    const historyStatuses = new Set(["COMPLETED", "CANCELLED", "EXPIRED"]);
-    const upcoming = appointments.filter(
-      (appointment) =>
-        appointment.appointmentDate >= todayKey &&
-        !historyStatuses.has(appointment.status),
-    );
-    const past = appointments.filter(
-      (appointment) =>
-        appointment.appointmentDate < todayKey ||
-        historyStatuses.has(appointment.status),
-    );
-    const nextAppointment = [...upcoming].sort((a, b) =>
-      `${a.appointmentDate}${a.appointmentTime}`.localeCompare(
-        `${b.appointmentDate}${b.appointmentTime}`,
-      ),
-    )[0];
-
-    return {
-      upcoming,
-      past,
-      nextAppointment,
-      documentCount: appointments.reduce(
-        (sum, appointment) => sum + (appointment.documents?.length || 0),
-        0,
-      ),
-    };
-  }, [appointments]);
+  const handleApplyFilters = useCallback((filters: AppointmentQuery) => {
+    setError("");
+    setLoading(true);
+    setQuery((current) => ({
+      ...filters,
+      page: 1,
+      limit: current.limit ?? INITIAL_QUERY.limit,
+    }));
+  }, []);
 
   if (isAdmin) {
     return (
@@ -233,72 +254,81 @@ export default function PatientDashboard() {
           {loading ? (
             <div className="table-loading">Loading appointments...</div>
           ) : (
-            <AppointmentTable appointments={appointments} compact />
+            <AppointmentTable appointments={adminAppointments} compact />
           )}
         </section>
       </DashboardShell>
     );
   }
 
+  const hasActiveFilters = Boolean(
+    query.dateFrom ||
+      query.dateTo ||
+      query.timeFrom ||
+      query.timeTo ||
+      query.doctorName ||
+      query.departmentName,
+  );
+
   return (
     <DashboardShell
-      title={`Good morning, ${user?.username || "Patient"}`}
+      title={`${currentGreeting}, ${user?.username || "Patient"}`}
       subtitle="Here is an overview of your healthcare"
       active="Overview"
     >
       <DashboardAlert message={error} />
-      {loading ? (
+      {loading && !pageData ? (
         <StatsSkeleton />
       ) : (
         <>
           <section className="stats-grid patient-stats">
             <StatCard
               label="Upcoming"
-              value={patientOverview.upcoming.length}
+              value={pageData?.summary.upcomingCount ?? 0}
               icon={CalendarDays}
               tone="teal"
             />
             <StatCard
               label="Past visits"
-              value={patientOverview.past.length}
+              value={pageData?.summary.pastCount ?? 0}
               icon={ClipboardList}
               tone="mint"
             />
             <StatCard
               label="Documents"
-              value={patientOverview.documentCount}
+              value={pageData?.summary.documentCount ?? 0}
               icon={Upload}
               tone="blue"
             />
           </section>
 
-          {patientOverview.nextAppointment ? (
+          {nextAppointment ? (
             <section className="next-appointment">
               <div className="next-appointment-copy">
                 <span className="section-kicker">Next appointment</span>
-                <h2>{patientOverview.nextAppointment.doctor.name}</h2>
+                <h2>{nextAppointment.doctor.name}</h2>
                 <p>
-                  {patientOverview.nextAppointment.doctor.department
-                    .departmentName}{" "}
-                  · {patientOverview.nextAppointment.reason || "Consultation"}
+                  {nextAppointment.doctor.department.departmentName} ·{" "}
+                  {nextAppointment.reason || "Consultation"}
                 </p>
                 <div className="appointment-meta">
                   <span>
-                    <CalendarDays size={16} />{" "}
-                    {patientOverview.nextAppointment.appointmentDate}
+                    <CalendarDays size={16} /> {nextAppointment.appointmentDate}
                   </span>
-                  <span>
-                    {patientOverview.nextAppointment.appointmentTime?.slice(
-                      0,
-                      5,
-                    )}
-                  </span>
+                  <span>{nextAppointment.appointmentTime?.slice(0, 5)}</span>
                 </div>
               </div>
               <button
                 type="button"
                 className="primary-action"
-                onClick={() => navigate("/Appointment")}
+                onClick={() =>
+                  navigate("/ConfirmationMessage", {
+                    state: {
+                      ...nextAppointment,
+                      viewingExistingAppointment: true,
+                    },
+                  })
+                }
               >
                 Manage visit <ChevronRight size={17} />
               </button>
@@ -327,28 +357,58 @@ export default function PatientDashboard() {
                 <h2>Appointment history</h2>
               </div>
             </div>
-            {appointments.length ? (
-              <div className="patient-appointment-list">
-                {appointments.map((appointment) => (
-                  <PatientAppointmentCard
-                    key={appointment.id}
-                    appointment={appointment}
-                    uploading={uploadingAppointmentId === appointment.id}
-                    downloadingDocumentId={downloadingDocumentId}
-                    onUpload={handleUpload}
-                    onDownload={handleDownload}
+            <div className="appointment-browser">
+              <AppointmentFilterSidebar
+                filters={query}
+                onApply={handleApplyFilters}
+              />
+              <div className="appointment-results">
+                {loading ? (
+                  <div className="table-loading" aria-live="polite">
+                    Loading appointments...
+                  </div>
+                ) : appointments.length ? (
+                  <div className="patient-appointment-list">
+                    {appointments.map((appointment) => (
+                      <PatientAppointmentCard
+                        key={appointment.id}
+                        appointment={appointment}
+                        uploading={uploadingAppointmentId === appointment.id}
+                        uploadDisabled={uploadingAppointmentId !== null}
+                        downloadingDocumentId={downloadingDocumentId}
+                        onUpload={handleUpload}
+                        onDownload={handleDownload}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="empty-state">
+                    <CalendarDays size={28} />
+                    <strong>
+                      {hasActiveFilters
+                        ? "No appointments match these filters"
+                        : "No appointments yet"}
+                    </strong>
+                    <span>
+                      {hasActiveFilters
+                        ? "Adjust the filters and try again."
+                        : "Book your first visit to begin your care journey."}
+                    </span>
+                  </div>
+                )}
+                {pageData && (
+                  <AppointmentPagination
+                    pagination={pageData.pagination}
+                    onPageChange={(page) =>
+                      setQuery((current) => ({ ...current, page }))
+                    }
+                    onPageSizeChange={(limit) =>
+                      setQuery((current) => ({ ...current, page: 1, limit }))
+                    }
                   />
-                ))}
+                )}
               </div>
-            ) : (
-              <div className="empty-state">
-                <CalendarDays size={28} />
-                <strong>No appointments yet</strong>
-                <span>
-                  Book your first visit to begin your care journey.
-                </span>
-              </div>
-            )}
+            </div>
           </section>
         </>
       )}

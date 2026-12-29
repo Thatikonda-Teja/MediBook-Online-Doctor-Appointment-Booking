@@ -1,4 +1,11 @@
-import type { Appointment, Department, Doctor, PatientSummary } from "../src/types";
+import type {
+  Appointment,
+  Department,
+  Doctor,
+  DoctorAppointmentPage,
+  PatientAppointmentPage,
+  PatientSummary,
+} from "../src/types";
 
 export const department: Department = {
   id: 1,
@@ -30,4 +37,21 @@ export const appointment: Appointment = {
   reason: "Annual check-up",
   status: "CONFIRMED",
   documents: [],
+};
+
+export const patientAppointmentPage: PatientAppointmentPage = {
+  data: [appointment],
+  pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+  summary: {
+    upcomingCount: 1,
+    pastCount: 0,
+    documentCount: 0,
+    nextAppointment: appointment,
+  },
+};
+
+export const doctorAppointmentPage: DoctorAppointmentPage = {
+  data: [appointment],
+  pagination: { page: 1, limit: 10, total: 1, totalPages: 1 },
+  summary: { totalCount: 1, todayCount: 0, pendingCount: 0 },
 };

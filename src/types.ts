@@ -64,6 +64,66 @@ export interface Appointment {
   documents?: AppointmentDocument[];
 }
 
+export interface AppointmentStatusOption {
+  code: string;
+  label: string;
+}
+
+export type AppointmentSortBy =
+  | "appointmentDate"
+  | "appointmentTime"
+  | "doctorName"
+  | "departmentName"
+  | "status";
+
+export type AppointmentSortOrder = "ASC" | "DESC";
+
+export interface AppointmentQuery {
+  dateFrom?: string;
+  dateTo?: string;
+  timeFrom?: string;
+  timeTo?: string;
+  doctorName?: string;
+  departmentName?: string;
+  status?: string;
+  page?: number;
+  limit?: number;
+  sortBy?: AppointmentSortBy;
+  sortOrder?: AppointmentSortOrder;
+}
+
+export interface AppointmentPagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface PatientAppointmentSummary {
+  upcomingCount: number;
+  pastCount: number;
+  documentCount: number;
+  nextAppointment: Appointment | null;
+}
+
+export interface DoctorAppointmentSummary {
+  totalCount: number;
+  todayCount: number;
+  pendingCount: number;
+}
+
+export interface PatientAppointmentPage {
+  data: Appointment[];
+  pagination: AppointmentPagination;
+  summary: PatientAppointmentSummary;
+}
+
+export interface DoctorAppointmentPage {
+  data: Appointment[];
+  pagination: AppointmentPagination;
+  summary: DoctorAppointmentSummary;
+}
+
 export interface CreateAppointmentRequest {
   doctorId: number;
   appointmentDate: string;

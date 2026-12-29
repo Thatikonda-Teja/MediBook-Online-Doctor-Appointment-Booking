@@ -7,11 +7,14 @@ import "./Style.css";
 interface ConfirmationState extends Appointment {
   reportUploaded?: boolean;
   reportUploadError?: string;
+  viewingExistingAppointment?: boolean;
 }
 
 export default function ConfirmationMessage() {
   const location = useLocation();
   const appointmentData = location.state as ConfirmationState | null;
+  const viewingExistingAppointment =
+    appointmentData?.viewingExistingAppointment ?? false;
   const { signOut, isSigningOut } = useLogout();
 
   return (
@@ -19,8 +22,16 @@ export default function ConfirmationMessage() {
       {appointmentData ? (
         <section className="confirmation-card">
           <span className="confirmation-icon"><Check size={28} /></span>
-          <h1>Appointment confirmed</h1>
-          <p>Your visit has been added to your care schedule.</p>
+          <h1>
+            {viewingExistingAppointment
+              ? "Appointment details"
+              : "Appointment confirmed"}
+          </h1>
+          <p>
+            {viewingExistingAppointment
+              ? "Review the details of your scheduled visit."
+              : "Your visit has been added to your care schedule."}
+          </p>
           <div className="confirmation-details">
             <div><span>Appointment</span><strong>#{appointmentData.id}</strong></div>
             <div><span>Patient</span><strong>{appointmentData.patient.username}</strong></div>
