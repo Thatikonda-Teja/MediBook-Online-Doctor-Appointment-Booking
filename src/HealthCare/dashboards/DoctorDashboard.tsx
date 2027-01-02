@@ -9,8 +9,10 @@ import {
 import {
   getAdminAppointments,
   getDoctors,
+  getMyDoctorProfile,
   getMyDoctorAppointments,
 } from "../../api";
+import { formatFeeFromPaise } from "../../formatters";
 import { getStoredUser } from "../../auth/session";
 import type {
   AdminAppointmentFilters,
@@ -41,6 +43,7 @@ function getErrorMessage(error: unknown): string {
 
 export default function DoctorDashboard() {
   const [doctors, setDoctors] = useState<Doctor[]>([]);
+  const [doctorProfile, setDoctorProfile] = useState<Doctor | null>(null);
   const [doctorId, setDoctorId] = useState("");
   const [adminAppointments, setAdminAppointments] = useState<Appointment[]>([]);
   const [doctorPage, setDoctorPage] = useState<DoctorAppointmentPage | null>(
@@ -107,6 +110,22 @@ export default function DoctorDashboard() {
   }, [isAdmin, query]);
 
   useEffect(() => {
+    if (isAdmin) return;
+    let isCurrent = true;
+    getMyDoctorProfile()
+      .then((profile) => {
+        if (isCurrent) setDoctorProfile(profile);
+      })
+      .catch((requestError: unknown) => {
+        if (isCurrent) setError(getErrorMessage(requestError));
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [isAdmin]);
+
+  useEffect(() => {
     if (!isAdmin || !doctorId) return;
     let isCurrent = true;
     setError("");
@@ -133,6 +152,7 @@ export default function DoctorDashboard() {
     () => doctors.find((doctor) => String(doctor.id) === doctorId),
     [doctorId, doctors],
   );
+  const profileDoctor = isAdmin ? selectedDoctor : doctorProfile;
   const adminSummary = useMemo(() => {
     const today = new Date().toISOString().slice(0, 10);
     return {
@@ -217,19 +237,25 @@ export default function DoctorDashboard() {
           tone="mint"
         />
       </section>
-      {selectedDoctor && (
+      {profileDoctor && (
         <section className="clinical-profile">
           <span className="profile-avatar large">
-            {selectedDoctor.name.slice(0, 1).toUpperCase()}
+            {profileDoctor.name.slice(0, 1).toUpperCase()}
           </span>
           <div>
-            <strong>{selectedDoctor.name}</strong>
+            <strong>{profileDoctor.name}</strong>
             <span>
-              {selectedDoctor.specialization} ·{" "}
-              {selectedDoctor.department.departmentName}
+              {profileDoctor.specialization} ·{" "}
+              {profileDoctor.department.departmentName}
             </span>
           </div>
-          <ChevronRight size={18} />
+          <span className="clinical-fee">
+            <span>Consultation fee</span>
+            <strong>
+              {formatFeeFromPaise(profileDoctor.consultationFeePaise)}
+            </strong>
+          </span>
+          {isAdmin && <ChevronRight size={18} />}
         </section>
       )}
       <section className="dashboard-panel">

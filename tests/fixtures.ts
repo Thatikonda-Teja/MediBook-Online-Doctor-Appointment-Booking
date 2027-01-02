@@ -19,6 +19,7 @@ export const doctor: Doctor = {
   name: "Dr. Asha Rao",
   specialization: "Cardiology",
   isActive: true,
+  consultationFeePaise: 75000,
   department,
 };
 
@@ -36,6 +37,10 @@ export const appointment: Appointment = {
   appointmentTime: "09:00:00",
   reason: "Annual check-up",
   status: "CONFIRMED",
+  consultationFeePaise: 75000,
+  paymentStatus: "PAID",
+  paymentCurrency: "INR",
+  createdAt: "2098-12-01T10:00:00.000Z",
   documents: [],
 };
 

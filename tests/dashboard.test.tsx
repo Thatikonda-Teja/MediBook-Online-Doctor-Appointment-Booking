@@ -11,28 +11,41 @@ import {
 import {
   getAppointmentStatuses,
   getAdminAppointments,
+  getAdminDoctors,
   getDepartments,
   getDashboardStats,
   getDoctors,
+  getMyDoctorProfile,
   getMyDoctorAppointments,
+  getMyAppointments,
   getPatients,
+  getRefundAttentionItems,
   logoutUser,
 } from "../src/api";
-import { doctorAppointmentPage } from "./fixtures";
+import {
+  doctor,
+  doctorAppointmentPage,
+  patientAppointmentPage,
+} from "./fixtures";
 import AdminDashboard from "../src/HealthCare/dashboards/AdminDashboard";
+import DoctorConsultationFeesDashboard from "../src/HealthCare/dashboards/DoctorConsultationFeesDashboard";
 import DoctorDashboard from "../src/HealthCare/dashboards/DoctorDashboard";
 import ProtectedRoute from "../src/HealthCare/ProtectedRoute";
 
 vi.mock("../src/api", () => ({
   getAppointmentStatuses: vi.fn(),
   getAdminAppointments: vi.fn(),
+  getAdminDoctors: vi.fn(),
   getDepartments: vi.fn(),
   getDashboardStats: vi.fn(),
   getDoctors: vi.fn(),
   getMyAppointments: vi.fn(),
+  getMyDoctorProfile: vi.fn(),
   getMyDoctorAppointments: vi.fn(),
   getPatients: vi.fn(),
+  getRefundAttentionItems: vi.fn(),
   logoutUser: vi.fn(),
+  updateDoctorConsultationFee: vi.fn(),
   uploadAppointmentDocument: vi.fn(),
   downloadAppointmentDocument: vi.fn(),
 }));
@@ -61,6 +74,8 @@ describe("dashboard access and sign out", () => {
       appointments: 0,
     });
     vi.mocked(getAdminAppointments).mockResolvedValue([]);
+    vi.mocked(getAdminDoctors).mockResolvedValue([]);
+    vi.mocked(getRefundAttentionItems).mockResolvedValue([]);
     vi.mocked(getDoctors).mockResolvedValue([]);
     vi.mocked(getDepartments).mockResolvedValue([]);
     vi.mocked(getAppointmentStatuses).mockResolvedValue([]);
@@ -68,6 +83,8 @@ describe("dashboard access and sign out", () => {
       ...doctorAppointmentPage,
       data: [],
     });
+    vi.mocked(getMyDoctorProfile).mockResolvedValue(doctor);
+    vi.mocked(getMyAppointments).mockResolvedValue(patientAppointmentPage);
     vi.mocked(getPatients).mockResolvedValue([]);
     vi.mocked(logoutUser).mockResolvedValue({ message: "Logged out" });
   });
@@ -151,5 +168,36 @@ describe("dashboard access and sign out", () => {
     });
     expect(getPatients).not.toHaveBeenCalled();
     expect(getAdminAppointments).not.toHaveBeenCalled();
+    expect(await screen.findAllByText("Consultation fee")).toHaveLength(2);
+    expect(await screen.findAllByText("₹750.00")).toHaveLength(2);
+    expect(getMyDoctorProfile).toHaveBeenCalledTimes(1);
+  });
+
+  it("links the admin sidebar directly to the doctor fee editor", async () => {
+    render(
+      <MemoryRouter initialEntries={["/dashboard/admin"]}>
+        <Routes>
+          <Route path="/dashboard/admin" element={<AdminDashboard />} />
+          <Route
+            path="/dashboard/admin/doctor-consultation-fees"
+            element={<DoctorConsultationFeesDashboard />}
+          />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const feeLink = await screen.findByRole("link", {
+      name: "Doctor consultation fees",
+    });
+    expect(feeLink).toHaveAttribute(
+      "href",
+      "/dashboard/admin/doctor-consultation-fees",
+    );
+    fireEvent.click(feeLink);
+    expect(
+      await screen.findByRole("heading", {
+        name: "Manage consultation fees",
+      }),
+    ).toBeInTheDocument();
   });
 });

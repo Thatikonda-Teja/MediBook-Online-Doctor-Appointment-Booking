@@ -6,7 +6,8 @@ import type {
   AppointmentDocument,
   AppointmentQuery,
   AppointmentStatusOption,
-  CreateAppointmentRequest,
+  CheckoutSession,
+  CreateCheckoutRequest,
   DashboardStats,
   Department,
   Doctor,
@@ -15,7 +16,10 @@ import type {
   LoginResponse,
   PatientSummary,
   PatientAppointmentPage,
+  PaymentStatus,
+  RefundAttentionItem,
   RegisterPatientRequest,
+  VerifyPaymentRequest,
 } from "./types";
 
 export const API_BASE_URL = (
@@ -87,6 +91,24 @@ export function getDoctors(departmentId?: string): Promise<Doctor[]> {
   });
 }
 
+export function getMyDoctorProfile(): Promise<Doctor> {
+  return apiRequest("/doctors/me");
+}
+
+export function getAdminDoctors(): Promise<Doctor[]> {
+  return apiRequest("/admin/doctors");
+}
+
+export function updateDoctorConsultationFee(
+  doctorId: number,
+  consultationFeePaise: number,
+): Promise<Doctor> {
+  return apiRequest(`/admin/doctors/${doctorId}/consultation-fee`, {
+    method: "PATCH",
+    body: { consultationFeePaise },
+  });
+}
+
 export function registerPatient(
   user: RegisterPatientRequest,
 ): Promise<unknown> {
@@ -101,10 +123,26 @@ export function logoutUser(): Promise<unknown> {
   return apiRequest("/auth/logout", { method: "POST" });
 }
 
-export function createAppointment(
-  appointment: CreateAppointmentRequest,
+export function createAppointmentCheckout(
+  appointment: CreateCheckoutRequest,
+): Promise<CheckoutSession> {
+  return apiRequest("/payments/checkout", { method: "POST", body: appointment });
+}
+
+export function verifyAppointmentPayment(
+  payment: VerifyPaymentRequest,
 ): Promise<Appointment> {
-  return apiRequest("/appointments", { method: "POST", body: appointment });
+  return apiRequest("/payments/verify", { method: "POST", body: payment });
+}
+
+export function getAppointmentPaymentStatus(
+  appointmentId: number,
+): Promise<PaymentStatus> {
+  return apiRequest(`/payments/appointments/${appointmentId}/status`);
+}
+
+export function getRefundAttentionItems(): Promise<RefundAttentionItem[]> {
+  return apiRequest("/admin/payments/refund-attention");
 }
 
 export function getMyAppointments(

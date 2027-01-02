@@ -35,6 +35,7 @@ export interface Doctor {
   name: string;
   specialization: string;
   isActive: boolean;
+  consultationFeePaise: number | null;
   department: Department;
 }
 
@@ -61,6 +62,10 @@ export interface Appointment {
   appointmentTime: string;
   reason: string | null;
   status: string;
+  consultationFeePaise: number | null;
+  paymentStatus: string;
+  paymentCurrency: string;
+  createdAt: string;
   documents?: AppointmentDocument[];
 }
 
@@ -129,6 +134,47 @@ export interface CreateAppointmentRequest {
   appointmentDate: string;
   appointmentTime: string;
   reason?: string;
+}
+
+export interface CreateCheckoutRequest extends CreateAppointmentRequest {
+  checkoutRequestId: string;
+}
+
+export interface CheckoutSession {
+  appointmentId: number;
+  doctorName: string;
+  amountPaise: number;
+  currency: string;
+  keyId: string;
+  orderId: string;
+  expiresAt: string;
+}
+
+export interface VerifyPaymentRequest {
+  appointmentId: number;
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  razorpaySignature: string;
+}
+
+export interface PaymentStatus {
+  appointmentId: number;
+  paymentStatus: string;
+  amountPaise: number | null;
+  currency: string;
+  expiresAt: string | null;
+}
+
+export interface RefundAttentionItem {
+  id: number;
+  patient: PatientSummary;
+  doctor: Doctor;
+  appointmentDate: string;
+  appointmentTime: string;
+  consultationFeePaise: number | null;
+  paymentCurrency: string;
+  paymentStatus: string;
+  razorpayPaymentId: string | null;
 }
 
 export interface DashboardStats {

@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { Appointment, AppointmentDocument } from "../../types";
+import { formatDateTime, formatFeeFromPaise } from "../../formatters";
 
 type StatTone = "teal" | "mint" | "blue" | "amber";
 
@@ -49,15 +50,27 @@ export function StatsSkeleton({ count = 3 }: { count?: number }) {
 
 export function StatusBadge({ status }: { status: string }) {
   const normalized = String(status || "PENDING").toUpperCase();
-  const className = ["COMPLETED", "CONFIRMED", "APPROVED"].includes(normalized)
+  const className = [
+    "COMPLETED",
+    "CONFIRMED",
+    "APPROVED",
+    "PAID",
+    "REFUNDED",
+  ].includes(normalized)
     ? "success"
-    : ["CANCELLED", "REJECTED", "EXPIRED"].includes(normalized)
+    : [
+        "CANCELLED",
+        "REJECTED",
+        "EXPIRED",
+        "FAILED",
+        "REFUND_REQUIRED",
+      ].includes(normalized)
       ? "error"
       : "pending";
 
   return (
     <span className={`status-badge status-${className}`}>
-      {normalized.toLowerCase()}
+      {normalized.toLowerCase().replaceAll("_", " ")}
     </span>
   );
 }
@@ -98,6 +111,8 @@ export function AppointmentTable({
             <th>Department</th>
             <th>Date &amp; time</th>
             <th>Status</th>
+            <th>Consultation fee</th>
+            <th>Payment</th>
             {!compact && <th>Reason</th>}
           </tr>
         </thead>
@@ -116,6 +131,13 @@ export function AppointmentTable({
               </td>
               <td>
                 <StatusBadge status={appointment.status} />
+              </td>
+              <td>{formatFeeFromPaise(
+                appointment.consultationFeePaise,
+                appointment.paymentCurrency,
+              )}</td>
+              <td>
+                <StatusBadge status={appointment.paymentStatus} />
               </td>
               {!compact && <td>{appointment.reason || "-"}</td>}
             </tr>
@@ -166,7 +188,23 @@ export const PatientAppointmentCard = memo(function PatientAppointmentCard({
           <CalendarDays size={15} /> {appointment.appointmentDate} at{" "}
           {appointment.appointmentTime?.slice(0, 5)}
         </span>
+        <span>Booked on {formatDateTime(appointment.createdAt)}</span>
         <span>{appointment.reason || "General consultation"}</span>
+      </div>
+      <div className="patient-appointment-payment">
+        <div>
+          <span>Amount paid</span>
+          <strong>
+            {formatFeeFromPaise(
+              appointment.consultationFeePaise,
+              appointment.paymentCurrency,
+            )}
+          </strong>
+        </div>
+        <div>
+          <span>Payment status</span>
+          <StatusBadge status={appointment.paymentStatus} />
+        </div>
       </div>
       <section
         className="patient-documents"

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import {
   CalendarDays,
   ClipboardList,
+  CircleDollarSign,
   HeartPulse,
   LayoutDashboard,
   LogOut,
@@ -72,6 +73,11 @@ export default function DashboardShell({
         { label: "Doctors", path: "/dashboard/doctor", Icon: Stethoscope },
         { label: "Patients", path: "/dashboard/patient", Icon: Users },
         { label: "Appointments", path: "/dashboard/admin", Icon: CalendarDays },
+        {
+          label: "Doctor consultation fees",
+          path: "/dashboard/admin/doctor-consultation-fees",
+          Icon: CircleDollarSign,
+        },
       ]
     : isDoctor
       ? [

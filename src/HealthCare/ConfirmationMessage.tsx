@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router";
 import useLogout from "./useLogout";
 import { Check, HeartPulse } from "lucide-react";
 import type { Appointment } from "../types";
+import { formatDateTime, formatFeeFromPaise } from "../formatters";
 import "./Style.css";
 
 interface ConfirmationState extends Appointment {
@@ -39,6 +40,9 @@ export default function ConfirmationMessage() {
             <div><span>Department</span><strong>{appointmentData.doctor.department.departmentName}</strong></div>
             <div><span>Date & time</span><strong>{appointmentData.appointmentDate} · {appointmentData.appointmentTime.slice(0, 5)}</strong></div>
             <div><span>Status</span><strong>{appointmentData.status}</strong></div>
+            <div><span>Consultation fee</span><strong>{formatFeeFromPaise(appointmentData.consultationFeePaise, appointmentData.paymentCurrency)}</strong></div>
+            <div><span>Payment status</span><strong>{appointmentData.paymentStatus}</strong></div>
+            <div><span>Booked on</span><strong>{formatDateTime(appointmentData.createdAt)}</strong></div>
           </div>
           {appointmentData.reportUploaded && <p role="status">Report uploaded successfully.</p>}
           {appointmentData.reportUploadError && <p role="alert">Report upload failed: {appointmentData.reportUploadError}</p>}
