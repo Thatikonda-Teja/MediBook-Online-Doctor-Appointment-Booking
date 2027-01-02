@@ -71,6 +71,17 @@
 .dashboard-panel { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-sm); overflow: hidden; }
 .panel-heading { display: flex; align-items: center; justify-content: space-between; min-height: 78px; padding: 16px 20px; border-bottom: 1px solid #edf1f2; }
 .panel-heading h2 { margin: 3px 0 0; color: var(--primary-text); font-size: 17px; }
+.doctor-fee-list, .refund-attention-list { padding: 0 20px; }
+.doctor-fee-row, .refund-attention-row { display: flex; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid #edf1f2; }
+.doctor-fee-row:last-child, .refund-attention-row:last-child { border-bottom: 0; }
+.doctor-fee-copy, .refund-attention-row > div { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.doctor-fee-copy strong, .refund-attention-row strong { color: var(--primary-text); font-size: 13px; }
+.doctor-fee-copy span, .doctor-fee-copy small, .refund-attention-row span { color: var(--muted-text); font-size: 12px; }
+.doctor-fee-input { display: grid; gap: 5px; width: 130px; color: var(--muted-text); font-size: 11px; font-weight: 700; }
+.doctor-fee-input input { width: 100%; min-height: 36px; padding: 0 9px; border: 1px solid var(--border); border-radius: 8px; color: var(--primary-text); background: #fbfcfc; }
+.doctor-fee-empty, .doctor-fee-notice { padding: 14px 20px; color: var(--muted-text); font-size: 13px; }
+.doctor-fee-notice { color: var(--success); }
+.refund-attention-row > strong { color: #966a1e; text-transform: capitalize; }
 .section-kicker { color: var(--medical-green); font-size: 10px; font-weight: 800; letter-spacing: 1.1px; text-transform: uppercase; }
 .table-search { display: flex; align-items: center; gap: 8px; min-width: 210px; height: 38px; padding: 0 10px; border: 1px solid var(--border); border-radius: 9px; color: #829198; background: #fbfcfc; }
 .table-search input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--primary-text); font-size: 13px; }
@@ -100,6 +111,9 @@
 .clinical-profile div { display: grid; flex: 1; }
 .clinical-profile div strong { font-size: 14px; }
 .clinical-profile div span { margin-top: 3px; color: var(--muted-text); font-size: 12px; }
+.clinical-fee { display: grid; gap: 4px; margin-left: auto; text-align: right; }
+.clinical-fee span { color: var(--muted-text); font-size: 11px; }
+.clinical-fee strong { color: var(--medical-teal); font-size: 16px; }
 
 .appointment-browser { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .appointment-filter-sidebar { min-width: 0; border-bottom: 1px solid var(--border); background: var(--app-bg); }
@@ -155,6 +169,10 @@
 .patient-appointment-main div span { margin-top: 3px; color: var(--muted-text); font-size: 11px; }
 .patient-appointment-info { display: grid; gap: 5px; color: var(--muted-text); font-size: 11px; }
 .patient-appointment-info span:first-child { display: flex; align-items: center; gap: 5px; color: #53656e; font-weight: 700; }
+.patient-appointment-payment { display: flex; grid-column: 1 / -1; flex-wrap: wrap; gap: 28px; padding: 10px 0 2px; border-top: 1px solid #edf1f2; }
+.patient-appointment-payment > div { display: grid; align-content: start; gap: 5px; }
+.patient-appointment-payment > div > span { color: var(--muted-text); font-size: 11px; }
+.patient-appointment-payment > div > strong { color: var(--primary-text); font-size: 14px; }
 .patient-documents { display: grid; grid-column: 1 / -1; gap: 9px; min-width: 0; padding-top: 12px; border-top: 1px solid #edf1f2; }
 .patient-documents-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .patient-documents-heading > div { display: grid; gap: 3px; }
@@ -227,7 +245,7 @@
   .table-search { min-width: 150px; }
   .next-appointment { align-items: flex-start; flex-direction: column; gap: 18px; padding: 20px; }
   .patient-appointment-card { grid-template-columns: minmax(0, 1fr); padding: 16px; }
-  .patient-documents { grid-column: 1; }
+  .patient-documents, .patient-appointment-payment { grid-column: 1; }
   .appointment-pagination { align-items: flex-start; flex-direction: column; padding: 12px 14px; }
   .pagination-controls { width: 100%; justify-content: space-between; }
   .document-list { grid-template-columns: minmax(0, 1fr); }

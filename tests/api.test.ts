@@ -3,13 +3,14 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   API_BASE_URL,
   apiClient,
-  createAppointment,
+  createAppointmentCheckout,
   downloadAppointmentDocument,
   getAppointmentStatuses,
   getAdminAppointments,
   getDepartments,
   getDoctors,
   getMyAppointments,
+  getMyDoctorProfile,
   getMyDoctorAppointments,
   getPatients,
   logoutUser,
@@ -55,21 +56,25 @@ describe("API client", () => {
     ]);
   });
 
-  it("sends the signed-in patient's token and appointment data without a patient id", async () => {
+  it("sends the signed-in patient's checkout data without a patient id", async () => {
     localStorage.setItem("authToken", "test-token");
 
-    await createAppointment({
+    await createAppointmentCheckout({
       doctorId: 3,
       appointmentDate: "2099-01-15",
       appointmentTime: "14:30",
+      checkoutRequestId: "94fa52bb-94ef-44a4-aea5-eeb095f67d1b",
     });
 
     const request = requests[0];
+    expect(request.url).toBe("/payments/checkout");
+    expect(request.method).toBe("post");
     expect(request.headers.get("Authorization")).toBe("Bearer test-token");
     expect(JSON.parse(request.data as string)).toEqual({
       doctorId: 3,
       appointmentDate: "2099-01-15",
       appointmentTime: "14:30",
+      checkoutRequestId: "94fa52bb-94ef-44a4-aea5-eeb095f67d1b",
     });
     expect(JSON.parse(request.data as string)).not.toHaveProperty("patientId");
   });
@@ -124,6 +129,17 @@ describe("API client", () => {
       ["/appointments/my", query],
       ["/doctors/me/appointments", query],
     ]);
+  });
+
+  it("loads the signed-in doctor's profile", async () => {
+    localStorage.setItem("authToken", "doctor-token");
+
+    await getMyDoctorProfile();
+
+    expect(requests[0].url).toBe("/doctors/me");
+    expect(requests[0].headers.get("Authorization")).toBe(
+      "Bearer doctor-token",
+    );
   });
 
   it("preserves appointment document upload and download contracts", async () => {

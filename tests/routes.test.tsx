@@ -2,11 +2,12 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../src/App";
 import {
-  createAppointment,
+  createAppointmentCheckout,
   getDepartments,
   getDoctors,
   loginUser,
   registerPatient,
+  verifyAppointmentPayment,
 } from "../src/api";
 import { appointment, department, doctor } from "./fixtures";
 
@@ -23,19 +24,23 @@ vi.mock("../src/HealthCare/dashboards/PatientDashboard", () => ({
 }));
 
 vi.mock("../src/api", () => ({
-  createAppointment: vi.fn(),
+  createAppointmentCheckout: vi.fn(),
+  verifyAppointmentPayment: vi.fn(),
   getAdminAppointments: vi.fn(),
+  getAdminDoctors: vi.fn(),
   getDashboardStats: vi.fn(),
   getDepartments: vi.fn(),
   getDoctors: vi.fn(),
   getMyAppointments: vi.fn(),
   getMyDoctorAppointments: vi.fn(),
   getPatients: vi.fn(),
+  getRefundAttentionItems: vi.fn(),
   loginUser: vi.fn(),
   registerPatient: vi.fn(),
   logoutUser: vi.fn(),
   uploadAppointmentDocument: vi.fn(),
   downloadAppointmentDocument: vi.fn(),
+  updateDoctorConsultationFee: vi.fn(),
 }));
 
 function setRoute(path: string) {
@@ -61,7 +66,16 @@ describe("application routes and authentication", () => {
     setRoute("/");
     vi.mocked(getDepartments).mockResolvedValue([department]);
     vi.mocked(getDoctors).mockResolvedValue([doctor]);
-    vi.mocked(createAppointment).mockResolvedValue(appointment);
+      vi.mocked(createAppointmentCheckout).mockResolvedValue({
+        appointmentId: appointment.id,
+        doctorName: doctor.name,
+        amountPaise: 75000,
+        currency: "INR",
+        keyId: "rzp_test_key",
+        orderId: "order_test",
+        expiresAt: "2099-01-15T10:00:00.000Z",
+      });
+      vi.mocked(verifyAppointmentPayment).mockResolvedValue(appointment);
     vi.mocked(loginUser).mockReset();
     vi.mocked(registerPatient).mockResolvedValue(undefined);
   });
@@ -198,9 +212,13 @@ describe("application routes and authentication", () => {
     });
   });
 
-  it("books an appointment and displays the returned confirmation", async () => {
+  it("starts a paid appointment checkout", async () => {
     setSession(["PATIENT"]);
     setRoute("/Appointment");
+    window.Razorpay = class {
+      open() {}
+      on() {}
+    } as unknown as typeof window.Razorpay;
     render(<App />);
 
     await screen.findByRole("heading", { name: "Book a consultation" });
@@ -217,18 +235,20 @@ describe("application routes and authentication", () => {
       target: { value: "Annual check-up" },
     });
     fireEvent.click(
-      screen.getByRole("button", { name: "Confirm appointment" }),
+      screen.getByRole("button", { name: "Continue to payment" }),
     );
 
+    await waitFor(() =>
+      expect(vi.mocked(createAppointmentCheckout)).toHaveBeenCalledWith({
+        doctorId: doctor.id,
+        appointmentDate: "2099-01-15",
+        appointmentTime: "14:30",
+        reason: "Annual check-up",
+        checkoutRequestId: expect.any(String),
+      }),
+    );
     expect(
-      await screen.findByRole("heading", { name: "Appointment confirmed" }),
+      await screen.findByRole("button", { name: "Retry payment" }),
     ).toBeInTheDocument();
-    expect(screen.getByText("#42")).toBeInTheDocument();
-    expect(vi.mocked(createAppointment)).toHaveBeenCalledWith({
-      doctorId: doctor.id,
-      appointmentDate: "2099-01-15",
-      appointmentTime: "14:30",
-      reason: "Annual check-up",
-    });
   });
 });

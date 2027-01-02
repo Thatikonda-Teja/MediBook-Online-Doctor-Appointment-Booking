@@ -18,6 +18,9 @@ const LandingPage = lazy(() => import("./HealthCare/LandingPage"));
 const AdminDashboard = lazy(
   () => import("./HealthCare/dashboards/AdminDashboard"),
 );
+const DoctorConsultationFeesDashboard = lazy(
+  () => import("./HealthCare/dashboards/DoctorConsultationFeesDashboard"),
+);
 const DoctorDashboard = lazy(
   () => import("./HealthCare/dashboards/DoctorDashboard"),
 );
@@ -86,6 +89,14 @@ function App() {
               element={
                 <ProtectedRoute requiredRole="ADMIN">
                   <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/dashboard/admin/doctor-consultation-fees"
+              element={
+                <ProtectedRoute requiredRole="ADMIN">
+                  <DoctorConsultationFeesDashboard />
                 </ProtectedRoute>
               }
             />

@@ -64,6 +64,11 @@ describe("patient dashboard", () => {
       }),
     ).toBeInTheDocument();
     expect(await screen.findByText("Annual check-up")).toBeInTheDocument();
+    expect(screen.getByText("Amount paid")).toBeInTheDocument();
+    expect(screen.getByText("Payment status")).toBeInTheDocument();
+    expect(screen.getByText("₹750.00")).toBeInTheDocument();
+    expect(screen.getByText(/^Booked on /)).toBeInTheDocument();
+    expect(screen.getByText("paid")).toBeInTheDocument();
     expect(screen.getAllByText("Dr. Asha Rao")).toHaveLength(2);
     await waitFor(() => expect(getMyAppointments).toHaveBeenCalledTimes(1));
     expect(getMyAppointments).toHaveBeenCalledWith({
